@@ -78,6 +78,10 @@ unique files belonging to that room; `[]` clears it. Read back `get_room.pinnedF
 receive only permitted pins, so preview each restricted link to check the welcome and reading order.
 These changes do not grant document access or send invitations. Both require admin or owner access.
 
+`set_welcome_video` sets one room video (`fileId`, kind `video`) to play above Start here, or removes
+it with `fileId: null`. It is not a pin and never counts toward review progress; links that cannot
+access the file do not show it. Read back `get_room.welcomeVideoFileId`.
+
 When reviewing the investor journey, check that Start here Previous/Next follows the intended order
 and that return links restore folder context. PDF resume is version-bound: the tab's saved page
 first, then the last page in server reading activity for that investor (or unverified session);

@@ -16,3 +16,15 @@ export function visiblePins(roomId: string, visibleTree: TreeNode[]) {
 		return file ? [file] : [];
 	});
 }
+
+export function welcomeVideoId(roomId: string) {
+	const row = database()
+		.sqlite.prepare('SELECT file_id FROM room_welcome_videos WHERE room_id = ?')
+		.get(roomId) as { file_id: string } | undefined;
+	return row?.file_id ?? null;
+}
+
+export function visibleWelcomeVideo(roomId: string, visibleTree: TreeNode[]) {
+	const id = welcomeVideoId(roomId);
+	return visibleTree.find((node) => node.type === 'file' && node.id === id && node.kind === 'video') ?? null;
+}

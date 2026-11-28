@@ -36,6 +36,7 @@ export type Room = {
 	slug: string;
 	welcomeMarkdown: string;
 	pinnedFileIds: string[];
+	welcomeVideoFileId: string | null;
 	linkDefaults: LinkSettings;
 	hasNda: boolean;
 	frozenAt: number | null;

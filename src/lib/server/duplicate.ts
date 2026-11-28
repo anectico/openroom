@@ -114,6 +114,14 @@ export function duplicateRoom(sourceId: string, name: string) {
 						.prepare('INSERT INTO room_pins (room_id, file_id, position) VALUES (?, ?, ?)')
 						.run(roomId, fileId, pin.position);
 			}
+			const video = sqlite
+				.prepare('SELECT file_id FROM room_welcome_videos WHERE room_id = ?')
+				.get(sourceId) as { file_id: string } | undefined;
+			const videoId = video && fileIds.get(video.file_id);
+			if (videoId)
+				sqlite
+					.prepare('INSERT INTO room_welcome_videos (room_id, file_id) VALUES (?, ?)')
+					.run(roomId, videoId);
 			const groups = sqlite.prepare('SELECT * FROM groups WHERE room_id = ?').all(sourceId) as {
 				id: string;
 				name: string;

@@ -115,6 +115,12 @@ After uploading approved documents, call `set_pinned_documents` with `roomId` an
 it. Read back `get_room.pinnedFileIds`. Pins never grant access; each link receives only its visible
 files, renumbered without hidden gaps. Preview restricted links to verify the resulting order.
 
+If the owner supplied an approved intro or pitch video, upload it and call `set_welcome_video` with
+`roomId` and its `fileId`; `fileId: null` removes it. Only a file of kind `video` is accepted. It
+plays above Start here, is not one of the six pins and does not affect review progress. Links that
+cannot access the file do not show it. Read back `get_room.welcomeVideoFileId`. Watched ranges appear
+in `get_viewer` like any other video.
+
 `create_link` and `update_link` accept `welcomeMarkdown` for a message shared by everyone using
 that link, limited to 4,000 trimmed characters. It appears only after all access checks and replaces
 the general room introduction inside the room. Omit it on update to preserve the current note;

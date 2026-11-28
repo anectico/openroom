@@ -4,7 +4,7 @@ import { visiblePins } from '#lib/server/pins.ts';
 import { visibleTree } from '#lib/server/viewer/access.ts';
 import { requireViewer } from '#lib/server/viewer/context.ts';
 import { lastReadPage } from '#lib/server/viewer/resume.ts';
-import { currentVersion } from '#lib/server/viewer/serve.ts';
+import { currentVersion, watermarkText } from '#lib/server/viewer/serve.ts';
 import { trackOnce } from '#lib/server/viewer/tracking.ts';
 import { browseParameters } from '#lib/viewer/navigation.ts';
 import type { PageServerLoad } from './$types';
@@ -21,8 +21,6 @@ export const load: PageServerLoad = (event) => {
 	const version = currentVersion(node.id);
 	if (!version) error(404, 'unavailable');
 	trackOnce(ctx, 'file_open', node.id);
-	const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-	const who = ctx.preview ? 'Preview' : (ctx.email ?? '');
 	const back = browseParameters(event.url.searchParams);
 	const folder = tree.find((n) => n.type === 'folder' && n.id === back.get('folder'));
 	if (!folder) back.delete('folder');
@@ -55,7 +53,7 @@ export const load: PageServerLoad = (event) => {
 		},
 		prev: index > 0 ? { id: files[index - 1].id, name: files[index - 1].name } : null,
 		next: index < files.length - 1 ? { id: files[index + 1].id, name: files[index + 1].name } : null,
-		watermark: ctx.settings.watermark ? `${who} · ${event.getClientAddress()} · ${stamp} UTC` : null,
+		watermark: watermarkText(ctx, event.getClientAddress()),
 		protection: ctx.settings.screenshotProtection,
 		canDownload: node.kind === 'download' || ctx.settings.downloads === 'per_file',
 	};

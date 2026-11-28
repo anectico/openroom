@@ -44,7 +44,7 @@
 	{:else}
 		<RoomLayout data={room} appearance={{section, onselect: select, onWelcomeDismiss: () => window.parent.postMessage({type: 'welcome-dismissed'}, location.origin)}}>
 			{#if section === 'documents'}
-				<Documents appearance data={{ ...room, tree, pins, faq: data.faq, changesSince: null, reviewStates: [], reviewedIds: [] }} />
+				<Documents appearance data={{ ...room, tree, pins, faq: data.faq, changesSince: null, reviewStates: [], reviewedIds: [], welcomeVideo: null, watermark: null, protection: false }} />
 			{:else if section === 'questions'}
 				<Questions appearance data={{...room, verified: data.verified, files: [], threads: []}} />
 			{:else}

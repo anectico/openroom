@@ -1406,6 +1406,13 @@
                             },
                             "description": "Ordered Start here documents. Pinning never changes access."
                           },
+                          "welcomeVideoFileId": {
+                            "description": "The video shown above Start here, or null.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "linkDefaults": {
                             "type": "object",
                             "properties": {
@@ -1513,6 +1520,7 @@
                           "slug",
                           "welcomeMarkdown",
                           "pinnedFileIds",
+                          "welcomeVideoFileId",
                           "linkDefaults",
                           "hasNda",
                           "frozenAt",
@@ -1597,6 +1605,13 @@
                         "type": "string"
                       },
                       "description": "Ordered Start here documents. Pinning never changes access."
+                    },
+                    "welcomeVideoFileId": {
+                      "description": "The video shown above Start here, or null.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "linkDefaults": {
                       "type": "object",
@@ -1705,6 +1720,7 @@
                     "slug",
                     "welcomeMarkdown",
                     "pinnedFileIds",
+                    "welcomeVideoFileId",
                     "linkDefaults",
                     "hasNda",
                     "frozenAt",
@@ -1814,6 +1830,13 @@
                         "type": "string"
                       },
                       "description": "Ordered Start here documents. Pinning never changes access."
+                    },
+                    "welcomeVideoFileId": {
+                      "description": "The video shown above Start here, or null.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "linkDefaults": {
                       "type": "object",
@@ -2016,6 +2039,7 @@
                     "slug",
                     "welcomeMarkdown",
                     "pinnedFileIds",
+                    "welcomeVideoFileId",
                     "linkDefaults",
                     "hasNda",
                     "frozenAt",
@@ -2103,6 +2127,13 @@
                         "type": "string"
                       },
                       "description": "Ordered Start here documents. Pinning never changes access."
+                    },
+                    "welcomeVideoFileId": {
+                      "description": "The video shown above Start here, or null.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "linkDefaults": {
                       "type": "object",
@@ -2211,6 +2242,7 @@
                     "slug",
                     "welcomeMarkdown",
                     "pinnedFileIds",
+                    "welcomeVideoFileId",
                     "linkDefaults",
                     "hasNda",
                     "frozenAt",
@@ -2457,6 +2489,105 @@
                 },
                 "required": [
                   "fileIds"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/{roomId}/welcome-video": {
+      "put": {
+        "operationId": "set_welcome_video",
+        "summary": "Choose one video from the room to play above Start here, such as a founder pitch, or null to remove it. It is not one of the six pins and does not count toward review progress. Investors see it only if their link can access the file.",
+        "description": "Needs the admin role.",
+        "x-openroom-role": "admin",
+        "x-openroom-destructive": false,
+        "parameters": [
+          {
+            "name": "roomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "roomId": {
+                      "type": "string"
+                    },
+                    "fileId": {
+                      "description": "A video file from this room shown above Start here, or null to remove it. Investors whose link cannot access the file do not see it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "roomId",
+                    "fileId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "fileId": {
+                    "description": "A video file from this room shown above Start here, or null to remove it. Investors whose link cannot access the file do not see it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "fileId"
                 ]
               }
             }
@@ -13622,6 +13753,13 @@
                       },
                       "description": "Ordered Start here documents. Pinning never changes access."
                     },
+                    "welcomeVideoFileId": {
+                      "description": "The video shown above Start here, or null.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "linkDefaults": {
                       "type": "object",
                       "properties": {
@@ -13729,6 +13867,7 @@
                     "slug",
                     "welcomeMarkdown",
                     "pinnedFileIds",
+                    "welcomeVideoFileId",
                     "linkDefaults",
                     "hasNda",
                     "frozenAt",
@@ -13933,6 +14072,13 @@
                       },
                       "description": "Ordered Start here documents. Pinning never changes access."
                     },
+                    "welcomeVideoFileId": {
+                      "description": "The video shown above Start here, or null.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "linkDefaults": {
                       "type": "object",
                       "properties": {
@@ -14084,6 +14230,7 @@
                     "slug",
                     "welcomeMarkdown",
                     "pinnedFileIds",
+                    "welcomeVideoFileId",
                     "linkDefaults",
                     "hasNda",
                     "frozenAt",

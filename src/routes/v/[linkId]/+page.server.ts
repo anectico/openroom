@@ -2,9 +2,10 @@ import { database } from '#lib/server/db/index.ts';
 import { documentReviewStates } from '#lib/server/document-reviews.ts';
 import { documentChanges } from '#lib/server/investor-attention.ts';
 import { renderMarkdown } from '#lib/server/markdown.ts';
-import { visiblePins } from '#lib/server/pins.ts';
+import { visiblePins, visibleWelcomeVideo } from '#lib/server/pins.ts';
 import { visibleTree } from '#lib/server/viewer/access.ts';
 import { requireViewer } from '#lib/server/viewer/context.ts';
+import { watermarkText } from '#lib/server/viewer/serve.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = (event) => {
@@ -34,6 +35,9 @@ export const load: PageServerLoad = (event) => {
 		reviewedIds: reviewStates.filter((state) => state.reviewed).map((state) => state.fileId),
 		reviewStates,
 		pins: visiblePins(ctx.room.id, tree),
+		welcomeVideo: visibleWelcomeVideo(ctx.room.id, tree),
+		watermark: watermarkText(ctx, event.getClientAddress()),
+		protection: ctx.settings.screenshotProtection,
 		tree,
 		changesSince: changes.since,
 		faq,
