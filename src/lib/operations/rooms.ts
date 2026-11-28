@@ -7,7 +7,7 @@ import { duplicateRoom } from '../server/duplicate.ts';
 import { emailReady } from '../server/email.ts';
 import { newId } from '../server/ids.ts';
 import { publicOrigin } from '../server/origin.ts';
-import { pinnedFileIds } from '../server/pins.ts';
+import { pinnedFileIds, welcomeVideoId } from '../server/pins.ts';
 import { createIndexExport } from '../server/room-index.ts';
 import {
 	assertWritable,
@@ -26,6 +26,7 @@ const room = z.object({
 	slug: z.string(),
 	welcomeMarkdown: z.string(),
 	pinnedFileIds: z.array(z.string()).describe('Ordered Start here documents. Pinning never changes access.'),
+	welcomeVideoFileId: z.string().nullable().describe('The video shown above Start here, or null.'),
 	linkDefaults: linkSettings,
 	hasNda: z.boolean().describe('Whether the room has NDA text, needed before requiring an NDA.'),
 	frozenAt: z.number().nullable(),
@@ -80,6 +81,7 @@ function present(r: RoomRow): z.input<typeof room> {
 		slug: r.slug,
 		welcomeMarkdown: r.welcome_markdown,
 		pinnedFileIds: pinnedFileIds(r.id),
+		welcomeVideoFileId: welcomeVideoId(r.id),
 		linkDefaults: { ...defaultLinkSettings, ...JSON.parse(r.defaults_json) },
 		hasNda: r.current_nda_version_id !== null,
 		frozenAt: r.frozen_at,

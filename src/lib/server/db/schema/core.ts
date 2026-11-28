@@ -112,6 +112,15 @@ export const roomPins = sqliteTable(
 	(t) => [uniqueIndex('room_pins_order').on(t.roomId, t.position)],
 );
 
+export const roomWelcomeVideos = sqliteTable('room_welcome_videos', {
+	roomId: text('room_id')
+		.primaryKey()
+		.references(() => rooms.id, { onDelete: 'cascade' }),
+	fileId: text('file_id')
+		.notNull()
+		.references(() => files.id, { onDelete: 'cascade' }),
+});
+
 export const fileVersions = sqliteTable(
 	'file_versions',
 	{

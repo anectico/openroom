@@ -11,6 +11,7 @@
 	import ReviewButton from '#lib/viewer/ReviewButton.svelte';
 	import ReviewVersion from '#lib/viewer/ReviewVersion.svelte';
 	import { type ReadingPlace, readingPlaces } from '#lib/viewer/reading.ts';
+	import WelcomeVideo from '#lib/viewer/WelcomeVideo.svelte';
 	import { afterNavigate, disableScrollHandling, goto } from '$app/navigation';
 	import { page } from '$app/state';
 
@@ -125,6 +126,12 @@
 	const lead = $derived(resume?.file ?? single ?? nodes.get(remainingPins[0]?.id ?? ''));
 	const visibleRowLimit = $derived(lead && pinOrder.has(lead.id) ? 2 : 3);
 	const rows = $derived(remainingPins.filter((pin) => pin.id !== lead?.id));
+	const welcomeVideo = $derived(atRoot && data.welcomeVideo && data.welcomeVideo.id !== single?.id ? data.welcomeVideo : null);
+	const afterVideo = $derived.by(() => {
+		const file = remainingPins.find((pin) => pin.id !== welcomeVideo?.id);
+		const href = file && openDocument(file, true);
+		return file && href ? { name: file.name, href, download: file.kind === 'download' } : null;
+	});
 	const showChanges = $derived(data.changesSince !== null && (changedCount > 0 || changedOnly) && (atRoot || changedOnly));
 	const canDownload = (kind: string | null) => kind === 'download' || data.downloads === 'per_file';
 	function openDocument(file: { id: string; kind: string | null }, guide: boolean) {
@@ -165,6 +172,12 @@
 	{/if}
 {/snippet}
 
+{#if welcomeVideo?.version}
+	{#key `${welcomeVideo.id}:${welcomeVideo.version}`}
+		<WelcomeVideo linkId={data.linkId} fileId={welcomeVideo.id} version={welcomeVideo.version} name={welcomeVideo.name}
+			watermark={data.watermark} protection={data.protection} tracked={!data.preview && !appearance} next={afterVideo} />
+	{/key}
+{/if}
 {#if atRoot && lead && (resume || single)}
 	<section class="reading-panel" aria-label={resume ? 'Continue reading' : 'Shared document'}>
 		{#if resume}<h2 class="panel-title"><BookOpen />Continue reading</h2>{/if}

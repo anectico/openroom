@@ -274,6 +274,23 @@ Renaming, moving or uploading a new version keeps a document pinned. Deleting a 
 its pin. Room duplication copies the reading order using the new document IDs; it does not copy
 sharing links or personal notes. Owners and admins can edit these settings; observers can view them.
 
+### Add a welcome video
+
+A short video, such as a founder pitch, can play at the top of the room, above Start here. Upload
+an MP4, WebM or QuickTime file, open its **Actions** menu on the Documents page and choose **Use as
+welcome video**. The Documents page then shows a **Welcome video** card with **Remove welcome
+video**; choosing **Remove as welcome video** on the file does the same. A room has at most one.
+
+The video sits at the top of the room, with its title and a play button over the first frame. It
+plays in place with the room's watermark, follows the link's screenshot protection (it pauses and
+blurs while the investor is away) and never autoplays. It is not one of the six
+pins and does not count toward Start here progress. When it finishes, an **Up next** screen offers
+the first Start here document the investor has not reviewed, with **Watch again**; pin your PDF
+pitch first to make it the next step. Each investor sees it only if their
+link can access the file, so a group that cannot see the video sees the room without it. Watched
+time is recorded like any other video and appears in the room's activity. Deleting the file removes
+the welcome video; uploading a new version keeps it. Room duplication copies it.
+
 ## Finish a deal and manage privacy
 
 **Settings → General** can duplicate a room's structure, current files, groups, defaults, NDA and branding.

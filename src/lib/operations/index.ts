@@ -51,7 +51,7 @@ import {
 	updateProfile,
 } from './members.ts';
 import { getNda, publishNda } from './nda.ts';
-import { setPinnedDocuments } from './pins.ts';
+import { setPinnedDocuments, setWelcomeVideo } from './pins.ts';
 import { eraseViewer } from './privacy.ts';
 import {
 	createFaqEntry,
@@ -113,6 +113,7 @@ export const operations: Operation[] = [
 	createRoom,
 	updateRoom,
 	setPinnedDocuments,
+	setWelcomeVideo,
 	deleteRoom,
 	createFolder,
 	updateFolder,

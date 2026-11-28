@@ -10,6 +10,7 @@
 	import DocumentPresentation from '#lib/viewer/DocumentPresentation.svelte';
 	import { documentHref } from '#lib/viewer/navigation.ts';
 	import PdfViewer from '#lib/viewer/PdfViewer.svelte';
+	import { protectWhileAway } from '#lib/viewer/protect.ts';
 	import ReviewButton from '#lib/viewer/ReviewButton.svelte';
 	import ReviewVersion from '#lib/viewer/ReviewVersion.svelte';
 	import { ReadTracker } from '#lib/viewer/tracker.ts';
@@ -100,37 +101,6 @@
 		return () => t.stop();
 	});
 
-	function protect(node: HTMLElement) {
-		if (!data.protection) return;
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		const visibility = () => {
-			clearTimeout(timer);
-			hidden = document.visibilityState !== 'visible';
-		};
-		const blur = () => {
-			clearTimeout(timer);
-			timer = setTimeout(() => { if (!document.hasFocus()) hidden = true; }, 1500);
-		};
-		const focus = () => {
-			clearTimeout(timer);
-			hidden = document.visibilityState !== 'visible';
-		};
-		const block = (e: Event) => e.preventDefault();
-		window.addEventListener('blur', blur);
-		window.addEventListener('focus', focus);
-		document.addEventListener('visibilitychange', visibility);
-		node.addEventListener('contextmenu', block);
-		node.addEventListener('dragstart', block);
-		return () => {
-			clearTimeout(timer);
-			window.removeEventListener('blur', blur);
-			window.removeEventListener('focus', focus);
-			document.removeEventListener('visibilitychange', visibility);
-			node.removeEventListener('contextmenu', block);
-			node.removeEventListener('dragstart', block);
-		};
-	}
-
 	function watchImage(img: HTMLImageElement) {
 		const loaded = () => {
 			natural = img.naturalWidth;
@@ -179,7 +149,7 @@
 
 <div
 	class="relative {data.protection ? 'protected select-none' : ''}"
-	{@attach protect}
+	{@attach protectWhileAway(data.protection, (value) => (hidden = value))}
 >
 	<div class={hidden ? 'blur-xl transition' : 'transition'}>
 		{#key `${data.readingScope}:${data.file.id}:${data.file.version}`}

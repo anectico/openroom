@@ -130,6 +130,16 @@ document reader. When the link can read a document in the browser, it offers Sta
 first visible pin that is not download-only, else the first readable document) and Browse documents;
 otherwise Enter room. Continue reading appears before pinned documents.
 
+Migration `0016_welcome_video` adds `room_welcome_videos` (one row per room, cascading on file and
+room deletion). `visibleWelcomeVideo` returns the file only when it is in the link's visible tree
+and of kind `video`, so access follows the same rules as pins. `WelcomeVideo` renders it, without a card, above
+Continue reading and Start here at the document root, reusing `VideoPlayer`, the reader's watermark
+text and `ReadTracker`, so watched ranges land in `video_reads`. It is hidden when the room's only
+visible document is that video. Until playback starts, a title and play button cover the player. Screenshot protection uses the
+same `protectWhileAway` attachment as the reader and also pauses the video. On `ended` it overlays an Up next action for the first remaining
+visible pin (other than the video itself), using the same guided link as Start here, and Watch
+again; play or seek clears it.
+
 Find and Pages use a bounded, focus-trapped dialog, with thumbnail pagination
 outside its scrolling grid. Search survives closing the dialog. The sticky matching-page navigator
 keeps Previous/Next and the current result available; reopening Find shows the selected row.

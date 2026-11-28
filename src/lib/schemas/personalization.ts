@@ -20,3 +20,13 @@ export const pinnedDocuments = z.object({
 			'Up to six file IDs from this room, in reading order. Replaces the whole list; [] clears it. Access rules still apply.',
 		),
 });
+
+export const welcomeVideo = z.object({
+	roomId: z.string(),
+	fileId: z
+		.string()
+		.nullable()
+		.describe(
+			'A video file from this room shown above Start here, or null to remove it. Investors whose link cannot access the file do not see it.',
+		),
+});

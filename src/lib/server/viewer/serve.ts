@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream';
 import { database } from '../db/index.ts';
 import { objectSize, objectStream } from '../storage.ts';
+import type { ViewerContext } from './access.ts';
 
 type Version = {
 	object_key: string;
@@ -90,4 +91,10 @@ export function serveFile(path: string, fileName: string, request: Request) {
 		request,
 		true,
 	);
+}
+
+export function watermarkText(ctx: ViewerContext, address: string) {
+	if (!ctx.settings.watermark) return null;
+	const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+	return `${ctx.preview ? 'Preview' : (ctx.email ?? '')} · ${address} · ${stamp} UTC`;
 }

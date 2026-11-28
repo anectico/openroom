@@ -39,7 +39,10 @@ Investor personalization: `create_link`/`update_link` accept optional `welcomeMa
 after access checks to everyone using the link. Null or blank restores the room introduction;
 omission preserves it on update. `set_pinned_documents` replaces the room's ordered `fileIds` list
 (maximum six; [] clears it). `get_room.pinnedFileIds` returns the saved order. Investor pins are
-filtered by current permissions and never grant access. See the first-room runbook and product guide.
+filtered by current permissions and never grant access. `set_welcome_video` takes `roomId` and a
+video `fileId` (or null to remove) to play above Start here; it is not a pin, does not count toward
+review progress, is shown only to links that can access the file, and is returned as
+`get_room.welcomeVideoFileId`. See the first-room runbook and product guide.
 
 Investor continuity: Start here drives reader navigation; return links preserve folder/scroll.
 PDF resume is version-bound: the tab's saved page first, then the investor's last read page on the server.

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowDown, ArrowDownToLine, ArrowUp, Check, ChevronRight, ExternalLink, FileDown, FileUp, FolderInput, FolderPlus, History, Home, Link, MoreHorizontal, Pencil, Search, Trash2, Upload, X } from '@lucide/svelte';
+	import { ArrowDown, ArrowDownToLine, ArrowUp, Check, ChevronRight, Clapperboard, ExternalLink, FileDown, FileUp, FolderInput, FolderPlus, History, Home, Link, MoreHorizontal, Pencil, Search, Trash2, Upload, X } from '@lucide/svelte';
 	import { onMount, tick } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
@@ -11,6 +11,7 @@
 	import SectionHeading from '#lib/admin/SectionHeading.svelte';
 	import type { TreeNode } from '#lib/admin/types.ts';
 	import { addDroppedUpload, addFolderUpload, uploads } from '#lib/admin/uploads.svelte.ts';
+	import WelcomeVideoCard from '#lib/admin/WelcomeVideoCard.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -388,6 +389,7 @@
 
 <SectionHeading title="Documents" description="Upload, order and update what investors read. Each sharing link shows only the documents its group allows." />
 
+<WelcomeVideoCard {room} {canEdit} />
 <PinnedDocuments {room} {canEdit} bind:open={pinsOpen} />
 {#if readingDrop}<p role="status" class="mb-3 text-xs text-muted-foreground">Reading folders and preparing uploads…</p>{/if}
 {#if roomZip && ['pending', 'running'].includes(roomZip.status)}<p role="status" class="mb-3 text-xs text-muted-foreground">Preparing your room download… {roomZip.progress}%</p>{/if}
@@ -511,6 +513,11 @@
 													<DropdownMenu.Item onSelect={() => (location.href = `/admin/rooms/${room.id}/files/${node.id}?download=1`)}
 														><ArrowDownToLine aria-hidden="true" />Download</DropdownMenu.Item
 													>
+													{#if node.kind === 'video'}
+														<DropdownMenu.Item onSelect={() => act('set_welcome_video', { roomId: room.id, fileId: room.welcomeVideoFileId === node.id ? null : node.id }, room.welcomeVideoFileId === node.id ? 'Welcome video removed' : 'Welcome video set')}
+															><Clapperboard aria-hidden="true" />{room.welcomeVideoFileId === node.id ? 'Remove as welcome video' : 'Use as welcome video'}</DropdownMenu.Item
+														>
+													{/if}
 													<DropdownMenu.Separator />
 													<DropdownMenu.Item onSelect={() => {
 				versionFor = node.id;
