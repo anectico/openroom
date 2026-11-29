@@ -40,6 +40,7 @@ const handler = createMcpHandler(
 							structuredContent: { data, untrustedData: true },
 						};
 					} catch (error) {
+						if (!(error instanceof OpError)) console.error(`MCP ${operation.name} failed`, error);
 						const failure =
 							error instanceof OpError
 								? { code: error.code, message: error.message, ...error.detail }

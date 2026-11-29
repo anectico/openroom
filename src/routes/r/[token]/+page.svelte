@@ -41,6 +41,11 @@
 		timer = setInterval(() => (wait = Math.max(0, wait - 1)), 1000);
 	});
 	onDestroy(() => timer && clearInterval(timer));
+	$effect(() => {
+		void data.step;
+		void data.email;
+		code = '';
+	});
 
 	const submit = ({ cancel }: { cancel: () => void }) => {
 		if (appearance) {

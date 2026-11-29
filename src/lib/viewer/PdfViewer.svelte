@@ -14,6 +14,7 @@
 		url,
 		title,
 		obscured = false,
+		protection = false,
 		readingScope,
 		fileId,
 		version = 1,
@@ -26,7 +27,7 @@
 		actions,
 		menu,
 		navigation,
-	}: { url: string; title: string; obscured?: boolean; readingScope?: string; fileId?: string; version?: number; initialPage?: number | null; resumePage?: number | null; watermark?: string | null; downloadHref?: string | null; onpage?: (page: number) => void; onreload?: () => void; actions?: Snippet; menu?: Snippet; navigation?: Snippet } = $props();
+	}: { url: string; title: string; obscured?: boolean; protection?: boolean; readingScope?: string; fileId?: string; version?: number; initialPage?: number | null; resumePage?: number | null; watermark?: string | null; downloadHref?: string | null; onpage?: (page: number) => void; onreload?: () => void; actions?: Snippet; menu?: Snippet; navigation?: Snippet } = $props();
 
 	let host = $state<HTMLDivElement>();
 	let doc = $state.raw<PDFDocumentProxy | null>(null);
@@ -382,7 +383,7 @@
 {#if resumed && current === resumed}<p class="flex w-full flex-wrap items-center gap-x-1 border-t px-2 pt-1 text-xs text-muted-foreground" role="status">Resumed at page {resumed} ·<button type="button" class="inline-flex min-h-11 items-center px-1 font-medium text-primary underline-offset-4 hover:underline sm:min-h-6" onclick={() => { resumed = 0; goTo(1); }}>Start from page 1</button></p>{/if}
 </section>
 
-{#if doc}<PdfTools bind:this={pdfTools} {doc} {watermark} mode={toolsMode} {current} bind:open={toolsOpen} onpage={goTo} onquery={(query) => (searchTerm = query)} onstate={(state) => (searchState = state)} onreturnfocus={() => toolsTrigger?.focus({ preventScroll: true })} />{/if}
+{#if doc}<PdfTools bind:this={pdfTools} {doc} {watermark} {obscured} {protection} mode={toolsMode} {current} bind:open={toolsOpen} onpage={goTo} onquery={(query) => (searchTerm = query)} onstate={(state) => (searchState = state)} onreturnfocus={() => toolsTrigger?.focus({ preventScroll: true })} />{/if}
 {#if notice}<div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2 text-sm" role="alert"><p>{failures[notice]}</p>{#if notice === 'version' && onreload}<Button size="sm" onclick={onreload}><RotateCw data-icon="inline-start" />Reload</Button>{/if}</div>{/if}
 {#if textError}<p role="status" class="mb-3 px-2 text-xs text-muted-foreground sm:px-0">{textError}</p>{/if}
 

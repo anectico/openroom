@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, Cloud, HardDrive, RefreshCw, ShieldCheck } from '@lucide/svelte';
-	import { tick, untrack } from 'svelte';
+	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import ChoiceSelect from '#lib/admin/ChoiceSelect.svelte';
 	import DangerAction from '#lib/admin/DangerAction.svelte';
@@ -18,10 +18,10 @@
 
 	let { data } = $props();
 	const saved = $derived(data.storage);
-	let bucket = $state(untrack(() => data.storage.bucket ?? ''));
-	let region = $state(untrack(() => data.storage.region ?? 'auto'));
-	let endpoint = $state(untrack(() => data.storage.endpoint ?? ''));
-	let forcePathStyle = $state(untrack(() => data.storage.forcePathStyle));
+	let bucket = $derived(data.storage.bucket ?? '');
+	let region = $derived(data.storage.region ?? 'auto');
+	let endpoint = $derived(data.storage.endpoint ?? '');
+	let forcePathStyle = $derived(data.storage.forcePathStyle);
 	let accessKeyId = $state('');
 	let secretAccessKey = $state('');
 	let busy = $state(false);

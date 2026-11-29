@@ -33,7 +33,7 @@
 <div class="mb-2 text-sm"><a class="inline-flex min-h-11 items-center text-muted-foreground hover:underline sm:min-h-8" href="/admin/investors">← Investors</a></div>
 <PageHeading title={v.email ?? 'Erased investor'} description={[v.firm, `First seen ${formatDate(v.firstSeenAt, data.timeZone)}`, `${v.downloads} download${v.downloads === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}>
 	{#snippet actions()}
-		<Button variant="outline" size="sm" disabled={exporting} onclick={exportData}>Export their data</Button>
+		{#if canEdit}<Button variant="outline" size="sm" disabled={exporting} onclick={exportData}>Export their data</Button>{/if}
 		{#if v.email && canEdit}
 			<DangerAction operation="erase_viewer" input={{ viewerId: v.id }} label="Erase investor" title="Erase this investor’s data?" confirmLabel="Erase investor" success="Investor data erased" onDone={() => goto('/admin/investors')} />
 		{/if}

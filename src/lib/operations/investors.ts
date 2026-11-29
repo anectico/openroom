@@ -156,7 +156,7 @@ export const removeViewerFromLink = defineOperation({
 		return `${v.email ?? 'This investor'} will no longer be able to open the link “${link.label}”; their open sessions on it end now.`;
 	},
 	audit: {
-		target: (i) => ({ type: 'viewer', id: i.viewerId }),
+		target: (i) => ({ type: 'viewer', id: i.viewerId, roomId: linkById(i.linkId)?.room_id ?? null }),
 		detail: (i, o) => ({
 			linkId: i.linkId,
 			removedFromAllowList: o.removedFromAllowList,

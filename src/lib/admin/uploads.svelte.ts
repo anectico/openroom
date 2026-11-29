@@ -59,6 +59,10 @@ class UploadQueue {
 		this.items = this.items.filter((i) => i.status !== 'done');
 	}
 
+	dismiss(id: number) {
+		this.items = this.items.filter((i) => i.id !== id || i.status !== 'failed');
+	}
+
 	async #send(item: QueueItem) {
 		item.status = 'sending';
 		try {

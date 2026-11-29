@@ -83,7 +83,7 @@ async function probe(config: S3Config, checkExisting = true) {
 		await client.send(new ListObjectsV2Command({ Bucket: config.bucket, Prefix: 'files/', MaxKeys: 1 }));
 		await client.send(new ListMultipartUploadsCommand({ Bucket: config.bucket, MaxUploads: 1 }));
 		const existing = database()
-			.sqlite.prepare("SELECT key, sha256 FROM objects WHERE location = 's3' LIMIT 1")
+			.sqlite.prepare("SELECT key, sha256 FROM objects WHERE location = 's3' ORDER BY size LIMIT 1")
 			.get() as { key: string; sha256: string } | undefined;
 		if (checkExisting && existing) {
 			const hash = createHash('sha256');
@@ -263,8 +263,10 @@ export const moveStorage = defineOperation({
 		if (getSetting('storage.move.id'))
 			throw new OpError(409, 'move_in_progress', 'Retry or cancel the current storage move first.');
 		let target: StorageTarget;
-		if (input.target.kind === 'disk') target = { kind: 'disk' };
-		else {
+		if (input.target.kind === 'disk') {
+			if (!s3Config()) throw new OpError(409, 'already_on_disk', 'Files are already stored on local disk.');
+			target = { kind: 'disk' };
+		} else {
 			const config: S3Config = {
 				...input.target,
 				accessKeyId: input.target.accessKeyId ?? '',

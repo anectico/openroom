@@ -6,7 +6,7 @@
 	import { op } from './op.ts';
 
 	type Viewer = { sessionId: string; viewerId: string; email: string | null; roomName: string; fileTitle: string | null };
-	let { initial, onchange }: { initial: Viewer[]; onchange?: (count: number, paused: boolean) => void } = $props();
+	let { initial, timeZone = 'UTC', onchange }: { initial: Viewer[]; timeZone?: string; onchange?: (count: number, paused: boolean) => void } = $props();
 	let viewers = $state(untrack(() => initial));
 	let updatedAt = $state<number | null>(null);
 	let stale = $state(false);
@@ -68,7 +68,7 @@
 		<Button variant="ghost" size="icon" class="size-11" aria-label="Refresh current viewers" disabled={busy} onclick={refresh}><RefreshCw /></Button>
 	</Card.Header>
 	<Card.Content class="flex flex-col gap-4 px-5 pb-5">
-		<p role="status" class="text-xs text-muted-foreground">{#if stale}Updates paused. Showing the last known activity.{:else if updatedAt}Updated <time datetime={new Date(updatedAt).toISOString()}>{new Date(updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</time> · refreshes every 15 seconds{:else}Checking current activity…{/if}</p>
+		<p role="status" class="text-xs text-muted-foreground">{#if stale}Updates paused. Showing the last known activity.{:else if updatedAt}Updated <time datetime={new Date(updatedAt).toISOString()}>{new Date(updatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone })}</time> · refreshes every 15 seconds{:else}Checking current activity…{/if}</p>
 		{#if !viewers.length}
 			<p class="text-xs leading-relaxed text-muted-foreground">{stale ? 'No investors were viewing at the last update.' : 'No investors are viewing right now.'}</p>
 		{:else}

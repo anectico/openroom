@@ -15,6 +15,7 @@ import {
 	objectBytes,
 	writeLocation,
 } from '../server/storage.ts';
+import { queueStorageMove } from '../server/storage-move.ts';
 import { defaultMaxUploadBytes, findUpload, uploadTtlMs } from '../server/uploads.ts';
 import { defineOperation, notFound, OpError } from './define.ts';
 import { authorize } from './execute.ts';
@@ -277,6 +278,7 @@ export const finishUpload = defineOperation({
 			})
 			.immediate();
 		if (kind === 'pdf') enqueue('files.pages', { versionId });
+		if (u.location === 'disk' && writeLocation() === 's3') queueStorageMove();
 		return { file: presentFile(fileId), version, sha256: u.sha256, size: u.received_size };
 	},
 });

@@ -2,7 +2,7 @@
 	import { LoaderCircle, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@lucide/svelte';
 	import Watermark from './Watermark.svelte';
 
-	let { src, watermark = null }: { src: string; watermark?: string | null } = $props();
+	let { src, watermark = null, obscured = false }: { src: string; watermark?: string | null; obscured?: boolean } = $props();
 
 	let stage = $state<HTMLDivElement>();
 	let video = $state<HTMLVideoElement>();
@@ -144,7 +144,7 @@
 	bind:this={stage}
 	class="relative flex flex-col overflow-hidden bg-black {staged ? 'h-full' : ''} {filled ? 'video-filled fixed inset-0 z-50 h-dvh w-screen' : 'rounded-md'}"
 >
-	<div class="relative flex min-h-0 flex-1 items-center">
+	<div class="relative flex min-h-0 flex-1 items-center" class:invisible={obscured}>
 		<video
 			bind:this={video}
 			playsinline

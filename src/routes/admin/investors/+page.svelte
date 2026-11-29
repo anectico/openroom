@@ -72,7 +72,7 @@
 			<Table.Body>
 				{#each data.viewers as v (v.id)}
 					<Table.Row>
-						<Table.Cell class="py-4"><div class="flex min-w-0 items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/8 text-xs font-medium text-primary">{v.email?.[0]?.toUpperCase() ?? 'V'}</span><div class="min-w-0"><a class="block truncate text-xs font-medium hover:text-primary" href="/admin/investors/{v.id}">{v.email}</a>{#if v.firm}<p class="mt-1 truncate text-xs text-muted-foreground md:hidden">{v.firm}</p>{/if}<p class="mt-1 text-xs text-muted-foreground sm:hidden">Last seen <When at={v.lastSeenAt} timeZone={data.timeZone} /></p></div></div></Table.Cell>
+						<Table.Cell class="py-4"><div class="flex min-w-0 items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/8 text-xs font-medium text-primary">{v.email?.[0]?.toUpperCase() ?? 'V'}</span><div class="min-w-0"><a class="block truncate text-xs font-medium hover:text-primary" href="/admin/investors/{v.id}">{v.email ?? 'Erased investor'}</a>{#if v.firm}<p class="mt-1 truncate text-xs text-muted-foreground md:hidden">{v.firm}</p>{/if}<p class="mt-1 text-xs text-muted-foreground sm:hidden">Last seen <When at={v.lastSeenAt} timeZone={data.timeZone} /></p></div></div></Table.Cell>
 						<Table.Cell class="hidden text-xs text-muted-foreground md:table-cell">{v.firm ?? ''}</Table.Cell>
 						<Table.Cell class="hidden text-xs sm:table-cell">{v.rooms.join(', ')}</Table.Cell>
 						<Table.Cell class="hidden text-sm text-muted-foreground sm:table-cell"><When at={v.lastSeenAt} timeZone={data.timeZone} /></Table.Cell>

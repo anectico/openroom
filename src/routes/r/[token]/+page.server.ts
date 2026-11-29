@@ -31,7 +31,7 @@ import {
 	sharedBy,
 	startGate,
 } from '#lib/server/viewer/gates.ts';
-import { cookieOptions } from '#lib/server/viewer/http.ts';
+import { clearCookie, cookieOptions } from '#lib/server/viewer/http.ts';
 import { hit, ipKey, limits } from '#lib/server/viewer/ratelimit.ts';
 import { recordedFacts } from '#lib/server/viewer/tracking.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
@@ -79,7 +79,7 @@ function enter(
 		token,
 		cookieOptions(event.url, Math.floor((expiresAt - Date.now()) / 1000)),
 	);
-	event.cookies.delete(gateCookie(linkId), { path: '/' });
+	clearCookie(event.cookies, gateCookie(linkId), event.url);
 	redirect(303, takeRoomPath(event.cookies, event.url, linkId));
 }
 
@@ -91,7 +91,7 @@ export const load: PageServerLoad = async (event) => {
 	if (existing.ok) redirect(303, takeRoomPath(event.cookies, event.url, link.id));
 	const cookie = event.cookies.get(gateCookie(link.id));
 	let gate = loadGate(link, cookie);
-	const timedOut = (!!cookie && !gate) || event.url.searchParams.get('timedout') === '1';
+	const timedOut = !gate && (!!cookie || event.url.searchParams.get('timedout') === '1');
 	if (!gate) {
 		const token = startGate(link, ip);
 		event.cookies.set(gateCookie(link.id), token, cookieOptions(event.url, gateCookieSeconds));

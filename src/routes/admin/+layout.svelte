@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowUpRight, Bell, ChevronDown, ChevronRight, CircleHelp, FolderClosed, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Monitor, Moon, ScrollText, Settings, ShieldAlert, ShieldCheck, Sun, UserRound, Users, X } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
+	import { toast } from 'svelte-sonner';
 	import Brand from '#lib/admin/Brand.svelte';
 	import { act } from '#lib/admin/op.ts';
 	import UploadTray from '#lib/admin/UploadTray.svelte';
@@ -101,12 +102,15 @@
 	const owner = $derived(data.member?.role === 'owner');
 
 	async function signOut() {
-		await fetch('/api/auth/sign-out', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
-		location.href = '/admin/login';
+		try {
+			const response = await fetch('/api/auth/sign-out', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+			if (!response.ok) throw new Error();
+			location.href = '/admin/login';
+		} catch { toast.error('Sign out could not be completed. Check your connection and try again.'); }
 	}
 </script>
 
-<Toaster richColors position="top-center" />
+<Toaster richColors position="top-center" {theme} />
 
 {#snippet footerLinks()}
 	<a href="/admin/settings" onclick={() => (menuOpen = false)} aria-current={settingsActive ? 'page' : undefined} class={cn('flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors', settingsActive ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}><Settings class="size-[17px]" strokeWidth={1.7} />Settings</a>

@@ -56,7 +56,11 @@ export async function restoreIfRequested() {
 		throw new StartupError('Restore needs the old OPENROOM_SECRET_KEY before the first start.');
 	const entry = await prefixFor(at, from, config);
 	if (!entry)
-		throw new StartupError(`No replica found at ${from} (no CURRENT file). Nothing was restored or created.`);
+		throw new StartupError(
+			at
+				? `The replica at ${from} has no backup from before ${at.toISOString()}. Nothing was restored or created.`
+				: `No replica found at ${from} (no CURRENT file). Nothing was restored or created.`,
+		);
 	mkdirSync(dbDir, { recursive: true });
 	const staging = `${dbPath}.restoring`;
 	removeDatabaseFiles(staging);
@@ -73,6 +77,7 @@ export async function restoreIfRequested() {
 	}
 	try {
 		const restored = openSqlite(staging, { readonly: true });
+		let storage: ReturnType<typeof s3Config>;
 		try {
 			if (
 				restored.pragma('integrity_check', { simple: true }) !== 'ok' ||
@@ -80,7 +85,8 @@ export async function restoreIfRequested() {
 			)
 				throw new StartupError('The restored database failed its integrity check.');
 			checkSavedSecrets(restored);
-			await checkStoredFiles(restored, config);
+			storage = s3Config(restored);
+			await checkStoredFiles(restored, storage);
 		} finally {
 			restored.close();
 		}
@@ -90,7 +96,7 @@ export async function restoreIfRequested() {
 		} finally {
 			localState.close();
 		}
-		await appendPrefix('restore', replicaRoot(config), config);
+		await appendPrefix('restore', replicaRoot(storage), storage);
 		renameSync(staging, dbPath);
 	} catch (error) {
 		removeDatabaseFiles(staging);

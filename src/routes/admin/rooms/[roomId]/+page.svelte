@@ -341,6 +341,7 @@
 				roomZip = r;
 			}
 			if (r.status === 'ready') location.href = r.downloadUrl;
+			else toast.error(r.error ?? 'The ZIP could not be built.');
 		} catch (e) {
 			toast.error(e instanceof Error ? e.message : 'The ZIP could not be built.');
 			roomZip = null;
@@ -501,7 +502,8 @@
 												<DropdownMenu.Item onSelect={() => {
 				moving = node;
 				moveTo = node.parentId ?? '';
-				movePosition = String(siblings(node).findIndex((n) => n.id === node.id));
+				const index = siblings(node).findIndex((n) => n.id === node.id);
+				movePosition = index === siblings(node).length - 1 ? 'end' : String(index);
 			}}><FolderInput aria-hidden="true" />Move or reorder…</DropdownMenu.Item>
 												<DropdownMenu.Item onSelect={() => shift(node, -1)}><ArrowUp aria-hidden="true" />Move up</DropdownMenu.Item>
 												<DropdownMenu.Item onSelect={() => shift(node, 1)}><ArrowDown aria-hidden="true" />Move down</DropdownMenu.Item>

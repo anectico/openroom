@@ -24,18 +24,19 @@
 		{ key: 'timeline', label: 'Timeline', icon: Activity },
 		...(data.member?.role === 'observer' ? [] : [{ key: 'pending', label: 'Not opened yet', icon: MailQuestion }]),
 	]);
-	let view: string = $derived(views.find((item) => item.key === data.query.view)?.key ?? 'investors');
+	const address = $derived(page.shallow?.url ?? page.url);
+	let view: string = $derived(views.find((item) => item.key === address.searchParams.get('view'))?.key ?? 'investors');
 	function chooseView(next: string) {
 		view = next;
-		const url = new URL(page.url.href);
+		const url = new URL(address.href);
 		url.searchParams.set('view', next);
 		if (next !== 'files') url.searchParams.delete('file');
 		replaceState(url, page.state);
 	}
-	const fileFilter = $derived(page.url.searchParams.get('file') ?? '');
+	const fileFilter = $derived(address.searchParams.get('file') ?? '');
 	const shownFiles = $derived(fileFilter ? a.files.filter((f) => f.fileId === fileFilter) : a.files);
 	function clearFile() {
-		const url = new URL(page.url.href);
+		const url = new URL(address.href);
 		url.searchParams.delete('file');
 		replaceState(url, page.state);
 	}

@@ -165,7 +165,7 @@
 		<fieldset aria-label="Text color" class="flex flex-wrap items-center gap-1 border-b px-2 py-1">
 			{#each colors as color (color.name)}
 				<button type="button" {disabled} aria-label={color.name} title={color.name} aria-pressed={activeColor === color.value} class="tool" onmousedown={(e) => e.preventDefault()} onclick={() => { run(changeColor(color.value)); colorsOpen = false; }}>
-					<span class="inline-grid size-5 place-items-center rounded-full" style:background={color.value ?? 'var(--foreground)'}>{#if color.value === activeColor}<Check class="size-3 text-white" />{/if}</span>
+					<span class="inline-grid size-5 place-items-center rounded-full" style:background={color.value ?? 'var(--foreground)'}>{#if color.value === activeColor}<Check class={color.value ? 'size-3 text-white' : 'size-3 text-background'} />{/if}</span>
 				</button>
 			{/each}
 		</fieldset>
