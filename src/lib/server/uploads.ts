@@ -130,6 +130,7 @@ async function receiveClaimed(
 		release(null, null);
 		return fail(507, 'disk_full', 'The server does not have enough free disk space for this file.');
 	}
+	if (row.location === 's3') await abortUnfinishedUpload(row.object_key).catch(() => {});
 	const hash = createHash('sha256');
 	let received = 0;
 	const meter = new Transform({

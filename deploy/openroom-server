@@ -122,14 +122,15 @@ cmd_rollback() {
 	fi
 	confirm "Continue?" || { echo "Cancelled."; rm -f "$journal"; return 1; }
 	stop_app
-	if [[ "$action" == "swap" ]]; then
-		trap 'in_app cancel-rollback >/dev/null 2>&1 || true; echo "openroom-server: rollback failed; nothing was swapped. Start again with: openroom-server update ${current##*:}" >&2' ERR
-		in_app rollback-plan - --apply < "$journal" >/dev/null
+	if [[ "$action" == "swap" ]] && ! in_app rollback-plan - --apply < "$journal" >/dev/null; then
+		rm -f "$journal"
+		in_app cancel-rollback >/dev/null 2>&1 || true
+		compose up -d || true
+		die "rollback failed; nothing was swapped and $current was started again"
 	fi
 	rm -f "$journal"
 	env_set OPENROOM_IMAGE "$previous"
 	env_set OPENROOM_PREVIOUS_IMAGE "$current"
-	trap - ERR
 	compose up -d
 	wait_healthy
 	cmd_doctor || true

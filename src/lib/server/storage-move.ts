@@ -40,6 +40,7 @@ export async function moveDiskObjects() {
 			}
 			if (size !== row.size || hash.digest('hex') !== row.sha256)
 				throw new Error('The copied object failed its checksum check. The disk copy was kept.');
+			if (getSetting('storage.move.id')) return;
 			if (s3Identity(s3Config() as NonNullable<ReturnType<typeof s3Config>>) !== identity)
 				throw new Error('Storage settings changed during the move.');
 			const changed = db

@@ -9,7 +9,7 @@
  import PdfThumbnail from './PdfThumbnail.svelte';
  import { normalizePdfText, searchExcerpt, textParts } from './pdf-text.ts';
 
- let { doc, mode, current, watermark = null, open = $bindable(false), onpage, onquery, onstate, onreturnfocus }: { doc: PDFDocumentProxy; mode: 'search' | 'pages'; current: number; watermark?: string | null; open?: boolean; onpage: (page: number) => void; onquery: (query: string) => void; onreturnfocus: () => void; onstate: (state: { count: number; active: number; busy: boolean }) => void } = $props();
+ let { doc, mode, current, watermark = null, obscured = false, protection = false, open = $bindable(false), onpage, onquery, onstate, onreturnfocus }: { doc: PDFDocumentProxy; mode: 'search' | 'pages'; current: number; watermark?: string | null; obscured?: boolean; protection?: boolean; open?: boolean; onpage: (page: number) => void; onquery: (query: string) => void; onreturnfocus: () => void; onstate: (state: { count: number; active: number; busy: boolean }) => void } = $props();
  let query = $state(''), term = $state(''), busy = $state(false), scanned = $state(0);
  let matches = $state<{ page: number; snippet: string }[]>([]);
  let active = $state(-1), searched = $state(false), message = $state('');
@@ -82,7 +82,7 @@
 </script>
 <svelte:window onresize={() => { if (open) void restorePanel(); }} />
 <Dialog.Root bind:open>
- <Dialog.Content class="flex max-h-[86dvh] flex-col gap-4 p-4 sm:max-w-3xl" showCloseButton={false} onOpenAutoFocus={openPanel} onCloseAutoFocus={(event) => { event.preventDefault(); onreturnfocus(); }}>
+ <Dialog.Content class={cn('flex max-h-[86dvh] flex-col gap-4 p-4 sm:max-w-3xl', protection && 'protected select-none', obscured && 'invisible')} showCloseButton={false} onOpenAutoFocus={openPanel} onCloseAutoFocus={(event) => { event.preventDefault(); onreturnfocus(); }}>
   <Dialog.Header class="shrink-0 text-left"><div class="flex items-center justify-between gap-2"><Dialog.Title>{mode === 'search' ? 'Search this document' : 'Page thumbnails'}</Dialog.Title><Button variant="ghost" size="icon" class="size-11" aria-label="Close PDF tools" onclick={() => (open = false)}><X /></Button></div><Dialog.Description>{mode === 'search' ? 'Search words or a phrase in this PDF.' : `Current page ${current} of ${doc.numPages}. Choose a page to continue reading.`}</Dialog.Description></Dialog.Header>
   {#if mode === 'search'}
    <form class="flex shrink-0 gap-2" onsubmit={search}><Input bind:ref={searchInput} aria-label="Find in document" class="min-h-11 min-w-0 flex-1" maxlength={200} bind:value={query} placeholder="Words or phrase…" /><Button type="submit" class="min-h-11" disabled={!query.trim()}><Search data-icon="inline-start" />Search</Button></form>

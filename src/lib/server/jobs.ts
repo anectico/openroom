@@ -117,23 +117,28 @@ const lanes = [
 async function tick(lane: (typeof lanes)[number]) {
 	lane.timer = null;
 	if (!running) return;
-	let row = claim(lane.kind);
-	while (row && running) {
-		const job = row;
-		const handler = handlers.get(job.kind);
-		let error: unknown = null;
-		try {
-			if (!handler) throw new Error(`No handler for job ${job.kind}`);
-			await handler(JSON.parse(job.payload), { id: job.id, attempt: job.attempts });
-		} catch (e) {
-			error = e instanceof Error ? e.message : e;
-			error = String(error).replace(/[^\s<>"'(),;:]+@[^\s<>"'(),;:]+/g, '<address>');
-			console.error(`job ${job.kind} #${job.id} failed: ${error}`);
+	try {
+		let row = claim(lane.kind);
+		while (row && running) {
+			const job = row;
+			const handler = handlers.get(job.kind);
+			let error: unknown = null;
+			try {
+				if (!handler) throw new Error(`No handler for job ${job.kind}`);
+				await handler(JSON.parse(job.payload), { id: job.id, attempt: job.attempts });
+			} catch (e) {
+				error = e instanceof Error ? e.message : e;
+				error = String(error).replace(/[^\s<>"'(),;:]+@[^\s<>"'(),;:]+/g, '<address>');
+				console.error(`job ${job.kind} #${job.id} failed: ${error}`);
+			}
+			finish(job, error);
+			row = running ? claim(lane.kind) : undefined;
 		}
-		finish(job, error);
-		row = running ? claim(lane.kind) : undefined;
+	} catch (e) {
+		console.error(`job lane ${lane.kind} paused: ${e instanceof Error ? e.message : String(e)}`);
+	} finally {
+		if (running) lane.timer = setTimeout(() => (lane.current = tick(lane)), 1000);
 	}
-	if (running) lane.timer = setTimeout(() => (lane.current = tick(lane)), 1000);
 }
 
 export function startJobs() {

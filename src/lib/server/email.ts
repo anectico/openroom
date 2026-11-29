@@ -176,12 +176,15 @@ export async function deliver(config: EmailConfig, to: string, raw: Message) {
 	const message = { ...raw, subject: raw.subject.replace(/[\r\n]+/g, ' ').trim() };
 	try {
 		if (config.provider === 'resend') {
-			const { error } = await new Resend(config.apiKey).emails.send({
-				from: config.from,
-				to,
-				subject: message.subject,
-				text: message.text,
-			});
+			const { error } = await new Resend(config.apiKey).emails.send(
+				{
+					from: config.from,
+					to,
+					subject: message.subject,
+					text: message.text,
+				},
+				{ signal: AbortSignal.timeout(15_000) },
+			);
 			if (error) throw new EmailError(`Resend refused the email: ${error.message}`);
 		} else if (config.provider === 'cloudflare') {
 			await sendCloudflare(config, to, message);
@@ -190,8 +193,11 @@ export async function deliver(config: EmailConfig, to: string, raw: Message) {
 				host: config.host,
 				port: config.port,
 				secure: config.port === 465,
+				requireTLS: config.port !== 465 && !!config.user,
 				auth: config.user ? { user: config.user, pass: config.password ?? '' } : undefined,
 				connectionTimeout: 15_000,
+				greetingTimeout: 15_000,
+				socketTimeout: 30_000,
 			});
 			await transport.sendMail({ from: config.from, to, subject: message.subject, text: message.text });
 		}

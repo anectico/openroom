@@ -258,14 +258,17 @@ export async function runArchive(payload: unknown) {
 			],
 			{ zlib: { level: 6 } },
 		);
-		if (writeLocation() === 's3') await writeObject(key, createReadStream(path), statSync(path).size, 's3');
+		const size = statSync(path).size;
+		const remote = writeLocation() === 's3';
+		if (remote) await writeObject(key, createReadStream(path), size, 's3');
 		const saved = sqlite()
 			.prepare("UPDATE exports SET status = 'ready', progress = 100, size = ? WHERE id = ?")
-			.run(statSync(path).size, exportId);
+			.run(size, exportId);
 		if (!saved.changes) {
 			await deleteStoredKey(key);
 			return;
 		}
+		if (remote) rmSync(path, { force: true });
 		notify('archive_ready', { roomId: row.room_id });
 	} catch (error) {
 		rmSync(path, { force: true });

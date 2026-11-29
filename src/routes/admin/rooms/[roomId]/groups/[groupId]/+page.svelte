@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { ArrowLeft, Check, ChevronRight, Eye } from '@lucide/svelte';
-	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import ChoiceSelect from '#lib/admin/ChoiceSelect.svelte';
 	import DangerAction from '#lib/admin/DangerAction.svelte';
@@ -19,7 +18,7 @@
 	const g = $derived(data.group);
 	type Node = (typeof g.tree)[number];
 	const canEdit = $derived(data.member?.role !== 'observer' && !room.frozenAt);
-	let name = $state(untrack(() => data.group.name));
+	let name = $derived(data.group.name);
 	const collapsed = new SvelteSet<string>();
 	let saving = $state<string | null>(null);
 	let savedId = $state<string | null>(null);

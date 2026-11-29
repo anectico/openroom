@@ -87,10 +87,12 @@ const server = http.createServer((req, res) => {
 		req.headers['x-openroom-proto'] = origin.protocol.slice(0, -1);
 	}
 	if (isUpload(req)) return handleUpload(req, res);
-	const limit = setTimeout(() => req.socket.destroy(), nonUploadLimitMs);
-	const clear = () => clearTimeout(limit);
-	req.on('end', clear);
-	req.on('close', clear);
+	if (req.headers['transfer-encoding'] || Number(req.headers['content-length'] ?? 0) > 0) {
+		const limit = setTimeout(() => req.socket.destroy(), nonUploadLimitMs);
+		const clear = () => clearTimeout(limit);
+		req.on('end', clear);
+		req.on('close', clear);
+	}
 	handler(req, res);
 });
 

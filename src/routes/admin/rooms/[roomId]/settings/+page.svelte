@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { toast } from 'svelte-sonner';
 	import BrandingForm from '#lib/admin/BrandingForm.svelte';
 	import DangerAction from '#lib/admin/DangerAction.svelte';
-	import { act, attempt } from '#lib/admin/op.ts';
+	import { act, op } from '#lib/admin/op.ts';
 	import SectionHeading from '#lib/admin/SectionHeading.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -38,14 +39,15 @@
 		if (deleting || !nameMatches) return;
 		deleting = true;
 		deleteError = '';
-		const r = await attempt('delete_room', { roomId: room.id, confirm: true }, 'Room deleted');
-		deleting = false;
-		if (!r.ok) {
-			deleteError = r.error;
+		try {
+			await op('delete_room', { roomId: room.id, confirm: true });
+		} catch (e) {
+			deleteError = e instanceof Error ? e.message : 'The room could not be deleted.';
+			deleting = false;
 			return;
 		}
-		deleteOpen = false;
-		await goto('/admin/rooms');
+		toast.success('Room deleted');
+		await goto('/admin/rooms', { refreshAll: true });
 	}
 
 </script>

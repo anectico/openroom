@@ -56,7 +56,7 @@
 </script>
 
 <section class="welcome-video relative mx-auto mb-6 max-w-3xl {protection ? 'protected select-none' : ''}" aria-label="Welcome video: {name}" {@attach protectWhileAway(protection, hide)}>
-	<div bind:this={stage} class={away ? 'blur-xl transition' : 'transition'}><VideoPlayer {src} {watermark} /></div>
+	<div bind:this={stage} class={away ? 'blur-xl transition' : 'transition'}><VideoPlayer {src} {watermark} obscured={away} /></div>
 	{#if away}
 		<div class="absolute inset-0 z-20 flex items-center justify-center p-4" role="status">
 			<p class="rounded-xl border bg-card px-5 py-4 text-center text-sm font-medium shadow-lg">Video hidden while you are away</p>

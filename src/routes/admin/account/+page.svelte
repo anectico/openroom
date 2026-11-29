@@ -115,9 +115,8 @@
 					<label for="pref-{p.event}">{p.label}</label>
 					<Switch
 						id="pref-{p.event}"
-						checked={p.email}
+						bind:checked={() => p.email, (v) => void act('set_notification_pref', { event: p.event, email: v }, 'Saved')}
 						disabled={!data.emailReady}
-						onCheckedChange={(v) => act('set_notification_pref', { event: p.event, email: v }, 'Saved')}
 					/>
 				</li>
 			{/each}

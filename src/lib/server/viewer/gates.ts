@@ -213,7 +213,12 @@ export function sendCode(gate: GateRow, link: LinkRow, room: RoomRow, ip: string
 		return 'unavailable';
 	}
 	const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
-	if (gate.allowed) {
+	const allowed = mayEnter(link, email);
+	if (allowed !== !!gate.allowed)
+		sqlite()
+			.prepare('UPDATE gate_progress SET allowed = ? WHERE id = ?')
+			.run(allowed ? 1 : 0, gate.id);
+	if (allowed) {
 		try {
 			sendEmail(
 				email,
@@ -235,7 +240,7 @@ export function sendCode(gate: GateRow, link: LinkRow, room: RoomRow, ip: string
 			link.id,
 			email,
 			bucket,
-			gate.allowed ? codeHash(gate.id, code) : null,
+			allowed ? codeHash(gate.id, code) : null,
 			now,
 			now + codeTtlMs,
 		);

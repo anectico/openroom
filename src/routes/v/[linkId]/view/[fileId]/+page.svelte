@@ -158,6 +158,7 @@
 					url={src}
 					title={data.file.name}
 					obscured={hidden}
+					protection={data.protection}
 					initialPage={data.initialPage}
 					resumePage={data.preview ? null : data.resumePage}
 					readingScope={data.preview ? undefined : data.readingScope}
@@ -210,7 +211,7 @@
 					</div>
 				</div>
 			{:else if data.file.kind === 'video'}
-				<VideoPlayer {src} watermark={data.watermark} />
+				<VideoPlayer {src} watermark={data.watermark} obscured={hidden} />
 			{:else}
 				<div class="mx-auto max-w-md rounded-lg border bg-background p-8 text-center">
 					<p class="font-medium">{data.file.name}</p>

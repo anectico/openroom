@@ -120,7 +120,7 @@
 		{/if}
 	</div>
 	<div class="flex flex-col gap-5">
-		{#if data.rooms.length}<ViewingNow initial={data.viewing} />{/if}
+		{#if data.rooms.length}<ViewingNow initial={data.viewing} timeZone={data.timeZone} />{/if}
 		<Card.Root class="gap-0 py-0 shadow-none">
 			<Card.Header class="px-5 pt-5 pb-3"><Card.Title class="text-sm">Optional services</Card.Title><Card.Description class="mt-1 text-xs leading-relaxed">OpenRoom works without them. Each one unlocks more.</Card.Description></Card.Header>
 			<Card.Content class="flex flex-col gap-0 px-5 pb-2">

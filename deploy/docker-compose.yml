@@ -15,12 +15,18 @@ services:
     stop_grace_period: 60s
     expose:
       - "3000"
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
 
   caddy:
     image: caddy:2.11.8
     restart: unless-stopped
     depends_on:
       - app
+    logging: *logging
     environment:
       DOMAIN: ${DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
