@@ -81,7 +81,7 @@ export async function startRuntime() {
 	if (result.applied.length) console.log(`applied migrations: ${result.applied.join(', ')}`);
 	database();
 	resetInProgressUploads();
-	const rotated = reencryptAll();
+	const rotated = await reencryptAll();
 	if (rotated) console.log(`re-encrypted ${rotated} value(s) under the new secret key`);
 	await persistEnvironmentStorage();
 	setSetting('replication.started_at', String(Date.now()));

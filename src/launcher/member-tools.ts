@@ -1,7 +1,12 @@
 import { createApiKeyFor } from '../lib/server/api-keys.ts';
 import { writeAudit } from '../lib/server/audit.ts';
 import { normaliseEmail } from '../lib/server/emails.ts';
-import { createPasswordLink, deletePasswordLinks, findMemberByEmail } from '../lib/server/members.ts';
+import {
+	clearTwoFactor,
+	createPasswordLink,
+	deletePasswordLinks,
+	findMemberByEmail,
+} from '../lib/server/members.ts';
 import { publicOrigin } from '../lib/server/origin.ts';
 
 const resetHours = 24;
@@ -20,6 +25,14 @@ export async function resetPassword(raw: string | undefined) {
 	const link = await createPasswordLink(m.id, resetHours * 60 * 60_000);
 	writeAudit({ operation: 'server.reset_password', targetType: 'member', targetId: m.id });
 	return { email: m.email, url: link.url, expiresAt: new Date(link.expiresAt).toISOString() };
+}
+
+export function resetTwoFactor(raw: string | undefined) {
+	const m = member(raw);
+	if (!m.two_factor_enabled) throw new Error(`${m.email} does not use two-factor sign-in.`);
+	clearTwoFactor(m.id);
+	writeAudit({ operation: 'server.reset_two_factor', targetType: 'member', targetId: m.id });
+	return { email: m.email };
 }
 
 export async function createKey(raw: string | undefined, name: string) {

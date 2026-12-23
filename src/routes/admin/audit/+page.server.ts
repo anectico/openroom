@@ -8,8 +8,13 @@ const outsideRegistry = [
 	'seed_owner',
 	'reset_password',
 	'change_password',
+	'enable_two_factor',
+	'disable_two_factor',
+	'create_backup_codes',
+	'use_backup_code',
 	'server.create_api_key',
 	'server.reset_password',
+	'server.reset_two_factor',
 	'server.key_rotation',
 ];
 const operations = [

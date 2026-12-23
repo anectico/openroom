@@ -6,6 +6,7 @@ import { emailCopy } from '../server/email-copy.ts';
 import { normaliseEmail } from '../server/emails.ts';
 import { newId } from '../server/ids.ts';
 import {
+	clearTwoFactor,
 	createMemberUser,
 	createPasswordLink,
 	deletePasswordLinks,
@@ -27,6 +28,7 @@ const member = z.object({
 	role,
 	createdAt: z.number(),
 	lastActiveAt: z.number().nullable(),
+	twoFactor: z.coerce.boolean().describe('Whether signing in needs a code from an authenticator app.'),
 });
 
 const invite = z.object({
@@ -133,12 +135,12 @@ export const getMe = defineOperation({
 	role: 'observer',
 	http: { method: 'GET', path: '/me' },
 	input: z.object({}),
-	output: member.pick({ id: true, name: true, email: true, role: true }),
+	output: member.pick({ id: true, name: true, email: true, role: true, twoFactor: true }),
 	audit: false,
 	run: (_input, ctx) => {
 		const m = findMember(ctx.actor.userId);
 		if (!m) throw notFound('Member');
-		return { id: m.id, name: m.name, email: m.email, role: m.role };
+		return { id: m.id, name: m.name, email: m.email, role: m.role, twoFactor: !!m.two_factor_enabled };
 	},
 });
 
@@ -170,7 +172,7 @@ export const listMembers = defineOperation({
 		const sqlite = database().sqlite;
 		const members = sqlite
 			.prepare(
-				`SELECT u.id, u.name, u.email, u.role, u.created_at AS createdAt,
+				`SELECT u.id, u.name, u.email, u.role, u.created_at AS createdAt, u.two_factor_enabled AS twoFactor,
 					nullif(max(coalesce((SELECT max(s.updated_at) FROM session s WHERE s.user_id = u.id), 0), coalesce(u.last_active_at, 0)), 0) AS lastActiveAt
 				FROM user u
 				WHERE u.removed_at IS NULL AND EXISTS (SELECT 1 FROM account a WHERE a.user_id = u.id AND a.provider_id = 'credential')
@@ -360,7 +362,30 @@ export const changeMemberRole = defineOperation({
 			role: input.role,
 			createdAt: m.created_at,
 			lastActiveAt: lastActiveAt(m.id),
+			twoFactor: !!m.two_factor_enabled,
 		};
+	},
+});
+
+export const resetMemberTwoFactor = defineOperation({
+	name: 'reset_member_two_factor',
+	summary:
+		'Turn off two-factor sign-in for another member who lost their authenticator app and backup codes. Signs them out everywhere; they can set it up again.',
+	role: 'owner',
+	http: { method: 'DELETE', path: '/members/{memberId}/two-factor' },
+	input: memberId.extend(confirmField),
+	output: ok,
+	destructive: (input) =>
+		`This turns off two-factor sign-in for ${activeMember(input.memberId).email} and signs them out. Until they set it up again, their password alone signs in.`,
+	audit: { target: (i) => ({ type: 'member', id: i.memberId }) },
+	run: (input, ctx) => {
+		const m = activeMember(input.memberId);
+		if (m.id === ctx.actor.userId)
+			throw new OpError(409, 'own_two_factor', 'Turn off your own two-factor sign-in in My account.');
+		if (!m.two_factor_enabled)
+			throw new OpError(409, 'two_factor_off', 'This member does not use two-factor sign-in.');
+		clearTwoFactor(m.id);
+		return { ok: true as const };
 	},
 });
 
@@ -396,7 +421,7 @@ export const removeMember = defineOperation({
 				sqlite
 					.prepare('UPDATE user SET email = ?, email_hmac = ?, removed_at = ?, name = ? WHERE id = ?')
 					.run(`removed-${m.id}@invalid`, hmac(m.email), Date.now(), m.name, m.id);
-				sqlite.prepare('DELETE FROM session WHERE user_id = ?').run(m.id);
+				clearTwoFactor(m.id);
 				sqlite.prepare('DELETE FROM account WHERE user_id = ?').run(m.id);
 				sqlite.prepare('DELETE FROM apikey WHERE reference_id = ?').run(m.id);
 				sqlite.prepare('DELETE FROM member_invites WHERE user_id = ?').run(m.id);

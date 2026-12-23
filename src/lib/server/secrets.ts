@@ -61,6 +61,11 @@ export function authSecret() {
 	return deriveKey('better-auth').toString('hex');
 }
 
+export function previousAuthSecret() {
+	const previous = previousKey();
+	return previous && derive(previous, 'better-auth', 32).toString('hex');
+}
+
 export function encrypt(plaintext: string) {
 	const iv = randomBytes(12);
 	const cipher = createCipheriv('aes-256-gcm', deriveKey('settings v1'), iv);

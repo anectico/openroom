@@ -60,6 +60,10 @@ request. Removal ends their access. The last active owner cannot be removed or d
 change your own role; another owner can. Making someone an owner, lowering a role and cancelling an
 invite each ask you to confirm first.
 
+**Two-factor on** marks members who sign in with a code. If one loses their phone and backup codes,
+**Reset two-factor** turns it off and signs them out everywhere; they sign in with their password and
+set it up again. You cannot reset your own this way.
+
 ![Members on a phone](reviews/ui-release/members-phone.jpg)
 
 ## API keys
@@ -86,6 +90,19 @@ refused during both setup and connection; redirects are not followed. Generic we
 and secrets are visible only to owners. See [webhook behavior](contributing/branding-and-privacy.md).
 
 ![Webhook setup and destinations](images/webhook-settings.png)
+
+## Two-factor sign-in
+
+In **My account → Two-factor sign-in**, choose **Set up**, enter your password, scan the QR code with
+any authenticator app and enter the code it shows. Save the ten backup codes: each signs you in once
+without the phone, and they are shown only then. **New backup codes** replaces them.
+
+Signing in then asks for a code after the password. **Do not ask again on this device for 30 days**
+skips the code on that browser until you change or reset your password or turn two-factor sign-in
+off. After ten wrong codes in a row the account refuses codes for 15 minutes. API keys keep working
+without a code, so revoke the ones you do not use.
+
+If the only owner is locked out, run `openroom-server reset-two-factor EMAIL` on the server.
 
 ## Account, notices and audit
 

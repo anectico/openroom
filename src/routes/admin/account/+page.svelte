@@ -4,6 +4,7 @@
 	import { toast } from 'svelte-sonner';
 	import { act, attempt } from '#lib/admin/op.ts';
 	import PageHeading from '#lib/admin/PageHeading.svelte';
+	import TwoFactor from '#lib/admin/TwoFactor.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -73,7 +74,7 @@
 
 <svelte:head><title>My account · OpenRoom</title></svelte:head>
 
-<PageHeading title="My account" description="Your name, email notifications and password." eyebrow="Workspace" />
+<PageHeading title="My account" description="Your name, email notifications, password and two-factor sign-in." eyebrow="Workspace" />
 <div class="grid max-w-xl gap-6">
 	<form class="space-y-3 rounded-xl border bg-card p-5 sm:p-6" onsubmit={saveName}>
 		<div class="space-y-2">
@@ -140,5 +141,6 @@
 		<p class="text-xs text-muted-foreground">Changing it signs you out everywhere else.</p>
 		<Button type="submit" disabled={busy}>Change password</Button>
 	</form>
+	<TwoFactor enabled={data.twoFactor} />
 	<div><Button variant="outline" onclick={signOut}>Sign out</Button></div>
 </div>

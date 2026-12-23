@@ -207,6 +207,11 @@ try {
 			console.log(
 				`Send this link to ${r.email}; it sets a new password and works once, until ${r.expiresAt}:\n${r.url}`,
 			);
+	} else if (command === 'reset-two-factor') {
+		const { resetTwoFactor } = await import('./member-tools.ts');
+		const r = resetTwoFactor(arg);
+		if (json) console.log(JSON.stringify(r));
+		else console.log(`Two-factor sign-in is off for ${r.email}, and they are signed out everywhere.`);
 	} else if (command === 'create-api-key') {
 		const { createKey } = await import('./member-tools.ts');
 		const nameAt = process.argv.indexOf('--name');
@@ -222,7 +227,7 @@ try {
 		console.log(JSON.stringify({ cancelled: true }));
 	} else {
 		console.error(
-			'Usage: tools.ts capabilities | doctor [--json] | verify-restore | rollback-plan <previous-journal.json|-> [--apply] | cancel-rollback | reset-password <email> | create-api-key <email> [--name NAME]',
+			'Usage: tools.ts capabilities | doctor [--json] | verify-restore | rollback-plan <previous-journal.json|-> [--apply] | cancel-rollback | reset-password <email> | reset-two-factor <email> | create-api-key <email> [--name NAME]',
 		);
 		process.exit(64);
 	}

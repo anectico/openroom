@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, LockKeyhole } from '@lucide/svelte';
+	import { authError, authPost } from '#lib/admin/auth.ts';
 	import Brand from '#lib/admin/Brand.svelte';
 	import OpenRoomCredit from '#lib/components/OpenRoomCredit.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -17,31 +18,53 @@
 	let forgot = $state(false);
 	let resetSent = $state(false);
 
-	const post = (path: string, body: unknown) =>
-		fetch(`/api/auth/${path}`, {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify(body),
-		});
+	let challenge = $state<'app' | 'backup' | null>(null);
+	let code = $state('');
+	let codeInput = $state<HTMLInputElement | null>(null);
+	let trust = $state(false);
+
+	$effect(() => {
+		if (challenge) codeInput?.focus();
+	});
+
+	async function enter() {
+		const next = page.url.searchParams.get('next');
+		await goto(next?.startsWith('/admin') ? next : '/admin', { invalidateAll: true });
+	}
 
 	async function signIn(event: SubmitEvent) {
 		event.preventDefault();
 		if (busy) return;
 		busy = true;
 		error = '';
-		try {
-			const response = await post('sign-in/email', { email, password });
-			if (response.ok) {
-				const next = page.url.searchParams.get('next');
-				await goto(next?.startsWith('/admin') ? next : '/admin', { invalidateAll: true });
-				return;
-			}
-			error = response.status === 429
-				? 'Too many attempts. Wait a minute and try again.'
-				: response.status >= 500 ? 'Sign in is temporarily unavailable. Try again.'
-				: 'That email and password do not match a member.';
-		} catch { error = 'Connection interrupted. Check your connection and try again.'; }
-		finally { busy = false; }
+		const reply = await authPost('sign-in/email', { email, password });
+		if (reply.ok && reply.data.twoFactorRedirect) {
+			password = '';
+			challenge = 'app';
+		} else if (reply.ok) await enter();
+		else if (reply.status >= 500) error = 'Sign in is temporarily unavailable. Try again.';
+		else error = authError({ ...reply, code: reply.status ? '' : reply.code }, 'That email and password do not match a member.');
+		busy = false;
+	}
+
+	async function confirmCode(event: SubmitEvent) {
+		event.preventDefault();
+		if (busy) return;
+		busy = true;
+		error = '';
+		const reply = await authPost(challenge === 'backup' ? 'two-factor/verify-backup-code' : 'two-factor/verify-totp', { code: code.replaceAll(' ', ''), trustDevice: trust });
+		if (reply.ok) await enter();
+		else if (['INVALID_TWO_FACTOR_COOKIE', 'TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE'].includes(reply.code)) {
+			challenge = null;
+			error = 'Sign in again to get a new try.';
+		} else error = authError(reply, 'The code could not be checked. Try again.');
+		code = '';
+		busy = false;
+	}
+
+	function switchTo(to: typeof challenge) {
+		challenge = to;
+		code = error = '';
 	}
 
 	async function requestReset(event: SubmitEvent) {
@@ -49,12 +72,10 @@
 		if (busy) return;
 		busy = true;
 		error = '';
-		try {
-			const response = await post('request-password-reset', { email, redirectTo: '/admin/login' });
-			if (response.ok) resetSent = true;
-			else error = response.status === 429 ? 'Too many attempts. Wait a minute and try again.' : 'The reset request could not be sent. Try again.';
-		} catch { error = 'Connection interrupted. Check your connection and try again.'; }
-		finally { busy = false; }
+		const reply = await authPost('request-password-reset', { email, redirectTo: '/admin/login' });
+		if (reply.ok) resetSent = true;
+		else error = authError(reply, 'The reset request could not be sent. Try again.');
+		busy = false;
 	}
 
 </script>
@@ -65,13 +86,28 @@
 	<a href="/" aria-label="OpenRoom"><Brand /></a>
 	<Card.Root class="w-full max-w-[400px] gap-5 border py-7 shadow-sm">
 		<Card.Header>
-			<Card.Title class="text-[26px] font-semibold tracking-tight">{forgot ? 'Reset your password' : 'Welcome back.'}</Card.Title><Card.Description class="mt-2 text-sm">{forgot ? 'Let’s help you get back into your workspace.' : 'Your documents, your investors, your workspace.'}</Card.Description>
+			<Card.Title class="text-[26px] font-semibold tracking-tight">{challenge ? 'Enter your code' : forgot ? 'Reset your password' : 'Welcome back.'}</Card.Title><Card.Description class="mt-2 text-sm">{challenge === 'app' ? 'Open your authenticator app and enter the 6-digit code for OpenRoom.' : challenge === 'backup' ? 'Enter one of the backup codes you saved. Each works once.' : forgot ? 'Let’s help you get back into your workspace.' : 'Your documents, your investors, your workspace.'}</Card.Description>
 		</Card.Header>
 		<Card.Content>
 			{#if page.url.searchParams.get('done') === 'password'}
 				<p class="mb-4 rounded-md bg-muted p-3 text-sm">Your password is set. Sign in with it.</p>
 			{/if}
-			{#if !forgot}
+			{#if challenge}
+				<form class="space-y-4" onsubmit={confirmCode}>
+					<div class="space-y-2">
+						<Label for="code">{challenge === 'app' ? '6-digit code' : 'Backup code'}</Label>
+						<Input id="code" bind:ref={codeInput} inputmode={challenge === 'app' ? 'numeric' : 'text'} autocomplete={challenge === 'app' ? 'one-time-code' : 'off'} autocapitalize="off" spellcheck={false} required bind:value={code} />
+					</div>
+					<label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={trust} />Do not ask again on this device for 30 days</label>
+					{#if error}<p class="text-sm text-destructive" role="alert">{error}</p>{/if}
+					<Button type="submit" class="w-full" disabled={busy}>{busy ? 'Checking…' : 'Continue'}<ArrowRight data-icon="inline-end" /></Button>
+				</form>
+				<div class="mt-2 flex justify-between">
+					<Button variant="link" class="px-0" disabled={busy} onclick={() => switchTo(challenge === 'app' ? 'backup' : 'app')}>{challenge === 'app' ? 'Use a backup code' : 'Use the app'}</Button>
+					<Button variant="link" class="px-0" disabled={busy} onclick={() => switchTo(null)}>Start over</Button>
+				</div>
+				{#if challenge === 'backup'}<p class="mt-2 text-xs text-muted-foreground">No codes left? An owner can reset two-factor sign-in under Settings → Members, or run <code class="rounded bg-muted px-1">openroom-server reset-two-factor your@email</code> on the server.</p>{/if}
+			{:else if !forgot}
 				<form class="space-y-4" onsubmit={signIn}>
 					<div class="space-y-2">
 						<Label for="email">Email</Label>
