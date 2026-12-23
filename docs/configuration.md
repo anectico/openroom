@@ -78,7 +78,7 @@ signing secrets and members' two-factor secrets. It also signs members' sign-in 
    `OPENROOM_SECRET_KEY` of at least 32 characters (`openssl rand -hex 32`).
 2. Restart (`docker compose up -d`). At start OpenRoom decrypts every saved secret with the old key,
    encrypts it again with the new one, logs how many values it changed and writes a
-   `server.key_rotation` entry to the audit log. Every member has to sign in again; API keys and
+   `server.key_rotation` entry to the audit log. Every member has to sign in again; API keys, connected apps and
    investors' sessions keep working.
 3. Remove `OPENROOM_SECRET_KEY_PREVIOUS` and keep a copy of the new key somewhere safe. A database
    replica made before the rotation still needs the old key to restore.

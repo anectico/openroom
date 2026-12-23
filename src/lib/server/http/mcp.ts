@@ -4,6 +4,9 @@ import { OpError } from '../../operations/define.ts';
 import { allowed, execute } from '../../operations/execute.ts';
 import { operations } from '../../operations/index.ts';
 import { verifyBearer } from '../api-keys.ts';
+import { findAppToken } from '../connected-apps.ts';
+import { findMember } from '../members.ts';
+import { publicOrigin } from '../origin.ts';
 import { appVersion } from '../paths.ts';
 
 const dataNotice =
@@ -59,22 +62,39 @@ const handler = createMcpHandler(
 	{ legacy: 'stateless', maxRequestBodySize: 1024 ** 2, maxSubscriptions: 0 },
 );
 
+function appActor(header: string | null) {
+	const token = header?.match(/^Bearer\s+(\S+)$/i)?.[1];
+	const found = token ? findAppToken(token) : null;
+	const member = found && findMember(found.userId);
+	if (!member || member.removed_at !== null) return null;
+	return { userId: member.id, role: member.role, apiKeyId: null, app: found.app };
+}
+
 export async function handleMcp(request: Request, ip: string | null) {
 	const origin = request.headers.get('origin');
 	if (origin && origin !== new URL(request.url).origin)
 		return new Response('Origin is not allowed.', { status: 403 });
-	const actor = await verifyBearer(request.headers.get('authorization'));
+	const authorization = request.headers.get('authorization');
+	const actor = appActor(authorization) ?? (await verifyBearer(authorization));
 	if (!actor)
 		return Response.json(
-			{ error: { code: 'unauthorized', message: 'Send a valid API key as Authorization: Bearer <key>.' } },
+			{
+				error: {
+					code: 'unauthorized',
+					message: 'Sign in through your app, or send a valid API key as Authorization: Bearer <key>.',
+				},
+			},
 			{
 				status: 401,
-				headers: { 'www-authenticate': 'Bearer realm="OpenRoom"', 'cache-control': 'no-store' },
+				headers: {
+					'www-authenticate': `Bearer realm="OpenRoom", ${authorization ? 'error="invalid_token", ' : ''}resource_metadata="${publicOrigin()}/.well-known/oauth-protected-resource/mcp"`,
+					'cache-control': 'no-store',
+				},
 			},
 		);
 	return handler.fetch(request, {
 		authInfo: {
-			token: request.headers.get('authorization')?.slice(7) ?? '',
+			token: authorization?.slice(7) ?? '',
 			clientId: actor.userId,
 			scopes: [actor.role],
 			extra: { context: { actor: { ...actor, surface: 'mcp' }, ip } },

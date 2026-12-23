@@ -340,7 +340,7 @@ export const cancelInvite = defineOperation({
 export const changeMemberRole = defineOperation({
 	name: 'change_member_role',
 	summary:
-		'Change a member’s role. The last owner cannot be demoted. Their API keys follow the new role at once.',
+		'Change a member’s role. The last owner cannot be demoted. Their API keys and connected apps follow the new role at once.',
 	role: 'owner',
 	http: { method: 'PATCH', path: '/members/{memberId}' },
 	input: memberId.extend({ role }),
@@ -370,7 +370,7 @@ export const changeMemberRole = defineOperation({
 export const resetMemberTwoFactor = defineOperation({
 	name: 'reset_member_two_factor',
 	summary:
-		'Turn off two-factor sign-in for another member who lost their authenticator app and backup codes. Signs them out everywhere; they can set it up again.',
+		'Turn off two-factor sign-in for another member who lost their authenticator app and backup codes. Signs them out everywhere and disconnects their apps; they can set it up again.',
 	role: 'owner',
 	http: { method: 'DELETE', path: '/members/{memberId}/two-factor' },
 	input: memberId.extend(confirmField),
@@ -392,7 +392,7 @@ export const resetMemberTwoFactor = defineOperation({
 export const removeMember = defineOperation({
 	name: 'remove_member',
 	summary:
-		'Remove a member: signs them out everywhere and revokes their API keys. The last owner cannot be removed.',
+		'Remove a member: signs them out everywhere, revokes their API keys and disconnects their apps. The last owner cannot be removed.',
 	role: 'owner',
 	http: { method: 'DELETE', path: '/members/{memberId}' },
 	input: memberId.extend(confirmField),
@@ -404,7 +404,7 @@ export const removeMember = defineOperation({
 				n: number;
 			}
 		).n;
-		return `This removes ${m.email} (${m.role}), signs them out and revokes ${keys} API key(s).`;
+		return `This removes ${m.email} (${m.role}), signs them out, revokes ${keys} API key(s) and disconnects their apps.`;
 	},
 	audit: { target: (i) => ({ type: 'member', id: i.memberId }) },
 	run: (input) => {

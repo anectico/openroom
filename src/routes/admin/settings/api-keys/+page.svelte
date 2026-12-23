@@ -106,6 +106,38 @@
 	{@render keyTable(others, true)}
 {/if}
 
+<section class="mt-10" aria-labelledby="apps-heading">
+	<h2 id="apps-heading" class="text-base font-semibold">Connected apps</h2>
+	<p class="mt-1 text-sm text-muted-foreground">Let an AI assistant such as Claude or ChatGPT work in your rooms, without a key. In the assistant, add a custom connector with this address; it brings you back here to sign in and approve.</p>
+	<div class="mt-3 mb-4 flex max-w-xl min-w-0 gap-2">
+		<Input readonly value={data.mcpUrl} aria-label="Connector address" class="font-mono" />
+		<Button variant="outline" onclick={() => copy(data.mcpUrl)}><Copy aria-hidden="true" />Copy</Button>
+	</div>
+	{#if data.apps.length === 0}
+		<div class="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">No apps are connected.</div>
+	{:else}
+		<ul class="divide-y overflow-hidden rounded-xl border bg-card">
+			{#each data.apps as app (app.id)}
+				<li class="flex items-center justify-between gap-4 px-4 py-3">
+					<div class="min-w-0">
+						<p class="font-medium break-words">{app.name}</p>
+						<p class="mt-0.5 text-xs break-words text-muted-foreground">{app.memberId === data.member?.id ? 'You' : app.memberEmail} · connected {formatDate(app.connectedAt, data.timeZone)} · last used <When at={app.lastUsedAt} timeZone={data.timeZone} /></p>
+					</div>
+					<DangerAction
+						operation="disconnect_app"
+						input={{ appId: app.id }}
+						label="Disconnect"
+						confirmLabel="Disconnect app"
+						title="Disconnect {app.name}?"
+						description="It loses access at once. To use it again, connect it from the app."
+						success="App disconnected"
+					/>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</section>
+
 <Dialog.Root bind:open>
 	<Dialog.Content>
 		<Dialog.Header><Dialog.Title>New API key</Dialog.Title><Dialog.Description>The key acts as you, with your {data.member?.role ?? ''} role, from the REST API, MCP or the CLI. You see it once, right after creating it.</Dialog.Description></Dialog.Header>

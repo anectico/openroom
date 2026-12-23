@@ -74,6 +74,11 @@ protocol clients without a persistent session. Never expose the key in a chat or
 `get_me`, then `list_rooms`. Delete the temporary file after the key has been stored securely.
 The same key can use REST at `/api/v1` and the [CLI](../cli.md).
 
+A hosted assistant such as Claude or ChatGPT needs no key: the owner adds `https://DOMAIN/mcp` as a
+custom connector and approves it in the browser. See
+[Connect an AI assistant](../cli.md#connect-an-ai-assistant). Only the owner can approve; never ask for
+their password.
+
 ## Optional services
 
 The owner can keep using OpenRoom without either service. Offer [email](../email.md) for verification

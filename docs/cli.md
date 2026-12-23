@@ -59,10 +59,33 @@ script authors should still make the intended key clear.
 
 ## MCP
 
-Configure a Streamable HTTP client with endpoint `https://DOMAIN/mcp` and header
-`Authorization: Bearer KEY`. The endpoint is stateless, supports the SDK's legacy and modern
-protocol negotiation, and does not need session DELETE or a persistent SSE connection. OAuth
-connection setup for hosted chat apps is outside this release.
+There are two ways to connect to `https://DOMAIN/mcp`:
+
+- **Sign in.** Apps such as Claude and ChatGPT that support custom connectors need only the address.
+  See [Connect an AI assistant](#connect-an-ai-assistant).
+- **API key.** Configure a Streamable HTTP client with the endpoint and the header
+  `Authorization: Bearer KEY`. Use this for scripts and agents that run without a person.
+
+The endpoint is stateless, supports the SDK's legacy and modern protocol negotiation, and does not
+need session DELETE or a persistent SSE connection.
+
+### Connect an AI assistant
+
+1. In the assistant's settings, add a custom connector (it may be called an app or an MCP server) with
+   the address `https://DOMAIN/mcp`. **Settings → API keys** in OpenRoom shows it with a copy button.
+   Leave any client ID and secret fields empty; the app registers itself.
+2. The assistant opens OpenRoom. Sign in as usual, with your two-factor code if you use one.
+3. Check the address on the consent page. The app picks its own name, so the address is what tells you
+   where access goes. Choose **Connect** only if you started this yourself.
+
+The app then acts as you, with your role read on every request, and its changes appear in the audit
+log with its name. It can use `/mcp` only: not the REST API, not the admin pages, and it cannot create
+API keys. Hosted assistants need your server to be reachable from the internet over HTTPS.
+
+Disconnect it under **Settings → API keys → Connected apps**, or with `disconnect_app`; it loses access
+at once. Changing or resetting your password, an owner resetting your two-factor sign-in, and being
+removed as a member also disconnect your apps. An app that is not used for 90 days disconnects by
+itself. Signing out of the browser does not disconnect it.
 
 Call `get_me`, discover `tools/list`, then use the live tool schemas. Tools available to the current
 role are listed on each request; a demotion also rejects a previously cached privileged tool.

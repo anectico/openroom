@@ -1,5 +1,6 @@
 import { applyRetention, runCapEmail, runNoticeEmail } from './activity.ts';
 import { runArchive } from './archive.ts';
+import { cleanupConnectedApps } from './connected-apps.ts';
 import { closeDatabase, database } from './db/index.ts';
 import { migrate } from './db/migrate.ts';
 import { indexDocuments } from './document-search.ts';
@@ -44,6 +45,7 @@ function defineCoreJobs() {
 		{ everyMs: day },
 	);
 	defineJob('objects.cleanup', () => cleanupReleasedObjects(), { everyMs: day });
+	defineJob('apps.cleanup', () => cleanupConnectedApps(), { everyMs: day });
 	defineJob('objects.sweep', () => sweepStrayObjects(), { everyMs: 7 * day });
 	defineJob('system.health', checkSystemHealth, { everyMs: 60_000 });
 	for (const kind of ['email.send', 'email.reset', 'email.code', 'email.notice'] as const)

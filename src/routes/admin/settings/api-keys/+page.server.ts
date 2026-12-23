@@ -1,3 +1,4 @@
+import { mcpResource } from '#lib/server/connected-apps.ts';
 import { runOp } from '#lib/server/http/admin.ts';
 import type { PageServerLoad } from './$types';
 
@@ -11,7 +12,20 @@ type Key = {
 	lastUsedAt: number | null;
 };
 
-export const load: PageServerLoad = async ({ locals }) => ({
-	keys: (await runOp<{ keys: Key[] }>(locals, 'list_api_keys', { all: locals.member?.role === 'owner' }))
-		.keys,
-});
+type App = {
+	id: string;
+	name: string;
+	memberId: string;
+	memberEmail: string;
+	connectedAt: number;
+	lastUsedAt: number | null;
+};
+
+export const load: PageServerLoad = async ({ locals }) => {
+	const all = locals.member?.role === 'owner';
+	return {
+		keys: (await runOp<{ keys: Key[] }>(locals, 'list_api_keys', { all })).keys,
+		apps: (await runOp<{ apps: App[] }>(locals, 'list_connected_apps', { all })).apps,
+		mcpUrl: mcpResource(),
+	};
+};

@@ -73,6 +73,11 @@ once. The confirmation lists the key name, REST and MCP addresses, and authoriza
 role. Revoke unused keys; owners can revoke another member's keys too. Prefer a dedicated key for
 each automation. See [CLI and MCP](cli.md) for connection and upload details.
 
+**Connected apps** on the same page lists AI assistants you connected by signing in, without a key.
+Copy the address shown there into the assistant's custom connector settings, then sign in and approve.
+**Disconnect** ends its access at once. Owners see and can disconnect every member's apps.
+[How connecting works](cli.md#connect-an-ai-assistant).
+
 ![API keys on a phone](reviews/ui-release/api-keys-phone.jpg)
 
 ## Webhooks

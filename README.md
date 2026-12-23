@@ -78,6 +78,8 @@ The admin UI, REST API, MCP server and CLI use the same member operations, role 
 | Streamable HTTP MCP | `/mcp`                               |
 | CLI                 | `openroom` from `@anectico/openroom` |
 
+To use OpenRoom from Claude, ChatGPT or another assistant with custom connectors, add `https://DOMAIN/mcp` there, then sign in and approve; no key is needed. [Connect an assistant](docs/cli.md#connect-an-ai-assistant).
+
 REST and MCP accept `Authorization: Bearer KEY`. For the CLI, set `OPENROOM_URL` to your OpenRoom server and `OPENROOM_API_KEY` to its key. A webhook or import URL belongs after its command. Build the CLI locally, or install with `npm install -g @anectico/openroom` once the package is published. [CLI setup](docs/cli.md#cli).
 
 ```sh

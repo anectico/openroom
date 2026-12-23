@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { writeAudit } from '../server/audit.ts';
+import { connectionActive } from '../server/connected-apps.ts';
 import { database } from '../server/db/index.ts';
 import { findMember, type Role } from '../server/members.ts';
 import { RoomStateError } from '../server/rooms.ts';
@@ -24,6 +25,8 @@ export function authorize(ctx: Context, required: Role): Context {
 			.get(ctx.actor.apiKeyId, member.id, Date.now())
 	)
 		throw new OpError(401, 'unauthorized', 'This API key is no longer active.');
+	if (ctx.actor.app && !connectionActive(ctx.actor.app.id, member.id))
+		throw new OpError(401, 'unauthorized', 'This app is no longer connected.');
 	if (!allowed(member.role, required))
 		throw new OpError(403, 'forbidden', `This operation needs the ${required} role; you are ${member.role}.`);
 	return { ...ctx, actor: { ...ctx.actor, role: member.role } };
@@ -58,7 +61,11 @@ export async function execute(op: Operation, rawInput: unknown, ctx: Context) {
 			operation: op.name,
 			targetType: target.type,
 			targetId: target.id,
-			detail: { surface: ctx.actor.surface, ...op.audit.detail?.(input, output) },
+			detail: {
+				surface: ctx.actor.surface,
+				...(ctx.actor.app && { app: ctx.actor.app.name }),
+				...op.audit.detail?.(input, output),
+			},
 		});
 	};
 	let output: unknown;

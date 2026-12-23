@@ -1,4 +1,5 @@
 import { authContext, forgetTrustedDevices, inviteDays } from './auth.ts';
+import { disconnectApps } from './connected-apps.ts';
 import { database } from './db/index.ts';
 import { publicOrigin } from './origin.ts';
 import { randomToken } from './secrets.ts';
@@ -107,6 +108,7 @@ export function clearTwoFactor(userId: string) {
 			sqlite.prepare('UPDATE user SET two_factor_enabled = 0 WHERE id = ?').run(userId);
 			sqlite.prepare('DELETE FROM session WHERE user_id = ?').run(userId);
 			forgetTrustedDevices(userId);
+			disconnectApps(userId);
 		})
 		.immediate();
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, LockKeyhole } from '@lucide/svelte';
-	import { authError, authPost } from '#lib/admin/auth.ts';
+	import { type AuthReply, authError, authPost } from '#lib/admin/auth.ts';
 	import Brand from '#lib/admin/Brand.svelte';
 	import OpenRoomCredit from '#lib/components/OpenRoomCredit.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -22,12 +22,19 @@
 	let code = $state('');
 	let codeInput = $state<HTMLInputElement | null>(null);
 	let trust = $state(false);
+	const expired = 'This request to connect an app expired. Go back to the app and connect again.';
 
 	$effect(() => {
 		if (challenge) codeInput?.focus();
 	});
 
-	async function enter() {
+	const connecting = $derived(page.url.searchParams.has('sig') ? page.url.search.slice(1) : undefined);
+
+	async function enter(reply: AuthReply) {
+		if (connecting && typeof reply.data.url === 'string') {
+			location.assign(reply.data.url);
+			return;
+		}
 		const next = page.url.searchParams.get('next');
 		await goto(next?.startsWith('/admin') ? next : '/admin', { invalidateAll: true });
 	}
@@ -37,11 +44,12 @@
 		if (busy) return;
 		busy = true;
 		error = '';
-		const reply = await authPost('sign-in/email', { email, password });
+		const reply = await authPost('sign-in/email', { email, password, oauth_query: connecting });
 		if (reply.ok && reply.data.twoFactorRedirect) {
 			password = '';
 			challenge = 'app';
-		} else if (reply.ok) await enter();
+		} else if (reply.ok) await enter(reply);
+		else if (reply.data.error === 'invalid_signature') error = expired;
 		else if (reply.status >= 500) error = 'Sign in is temporarily unavailable. Try again.';
 		else error = authError({ ...reply, code: reply.status ? '' : reply.code }, 'That email and password do not match a member.');
 		busy = false;
@@ -52,8 +60,9 @@
 		if (busy) return;
 		busy = true;
 		error = '';
-		const reply = await authPost(challenge === 'backup' ? 'two-factor/verify-backup-code' : 'two-factor/verify-totp', { code: code.replaceAll(' ', ''), trustDevice: trust });
-		if (reply.ok) await enter();
+		const reply = await authPost(challenge === 'backup' ? 'two-factor/verify-backup-code' : 'two-factor/verify-totp', { code: code.replaceAll(' ', ''), trustDevice: trust, oauth_query: connecting });
+		if (reply.ok) await enter(reply);
+		else if (reply.data.error === 'invalid_signature') error = expired;
 		else if (['INVALID_TWO_FACTOR_COOKIE', 'TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE'].includes(reply.code)) {
 			challenge = null;
 			error = 'Sign in again to get a new try.';
@@ -91,6 +100,9 @@
 		<Card.Content>
 			{#if page.url.searchParams.get('done') === 'password'}
 				<p class="mb-4 rounded-md bg-muted p-3 text-sm">Your password is set. Sign in with it.</p>
+			{/if}
+			{#if connecting && !challenge && !forgot}
+				<p class="mb-4 rounded-md bg-muted p-3 text-sm">An app asks to connect to your workspace. Sign in to see which one and decide.</p>
 			{/if}
 			{#if challenge}
 				<form class="space-y-4" onsubmit={confirmCode}>

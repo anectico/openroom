@@ -63,6 +63,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 						: resolve,
 					building,
 				});
+	const connecting =
+		event.url.pathname.startsWith('/api/auth/oauth2/') ||
+		routeId === '/admin/connect' ||
+		(routeId === '/admin/login' && event.url.searchParams.has('client_id'));
+	if (connecting) response.headers.set('cross-origin-opener-policy', 'unsafe-none');
 	for (const [name, value] of Object.entries(securityHeaders)) {
 		if (!response.headers.has(name)) response.headers.set(name, value);
 	}
