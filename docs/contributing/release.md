@@ -91,10 +91,21 @@ fixture. Run doctor after removing one-time S3 environment credentials.
 
 The tag workflow validates source and CLI catalog, builds amd64/arm64 images, publishes GHCR tags,
 publishes the CLI with provenance and creates the GitHub release after both succeed. The CLI package
-version must match the `v` tag. Configure a suitably scoped npm publishing credential as `NPM_TOKEN`
-or a compatible trusted publishing setup before running it; see
-[npm provenance](https://docs.npmjs.com/generating-provenance-statements/).
-The workflow itself does not provide registry access. First publication, live provider credentials,
+version must match the `v` tag. npm accepts the package from `release.yml` through
+[trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored on GitHub.
+
+Set that up once, shortly before the first release, as an owner of the `@anectico` npm organization:
+
+1. Publish a release candidate by hand, because the setting belongs to an existing package. In a copy
+   of `cli/`, set the version to `0.1.0-rc.1`, then run
+   `npm publish --access public --tag next --provenance=false`. Do not publish `0.1.0` by hand: the
+   workflow could not publish that version again.
+2. Run `npm trust github @anectico/openroom --file release.yml --repo anectico/openroom --allow-publish`.
+   npm drops the setting if nothing is published through it within 2 days.
+3. Push the `v0.1.0` tag. After it succeeds, choose **Require two-factor authentication and disallow
+   tokens** under the package's **Settings → Publishing access** on npm.
+
+First publication, live provider credentials,
 public HTTPS and the clean VPS run remain explicit launch tasks.
 
 After successful publication, follow the public one-command install from the README on a clean VPS,
