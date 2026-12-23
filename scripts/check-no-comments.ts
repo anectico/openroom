@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parse } from 'svelte/compiler';
-import ts from 'typescript';
 
 const excluded = [
 	/^migrations\//,
@@ -17,26 +16,24 @@ function lineOf(source: string, offset: number) {
 	return source.slice(0, offset).split('\n').length;
 }
 
-function scriptComments(code: string, kind: ts.ScriptKind): { pos: number; end: number }[] {
-	const file = ts.createSourceFile('x', code, ts.ScriptTarget.Latest, true, kind);
-	const found = new Map<number, number>();
-	const collect = (ranges: ts.CommentRange[] | undefined) => {
-		for (const r of ranges ?? []) {
-			if (r.pos === 0 && code.startsWith('#!')) continue;
-			found.set(r.pos, r.end);
-		}
-	};
-	const visit = (node: ts.Node) => {
-		collect(ts.getLeadingCommentRanges(code, node.pos));
-		collect(ts.getTrailingCommentRanges(code, node.end));
-		node.getChildren(file).forEach(visit);
-	};
-	visit(file);
-	return [...found].map(([pos, end]) => ({ pos, end }));
+type Range = { pos: number; end: number };
+
+function parsedComments(code: string) {
+	const ast = parse(code, { modern: true });
+	return { ast, comments: ast.comments.map((c): Range => ({ pos: c.start, end: c.end })) };
 }
 
-function cssComments(code: string): { pos: number; end: number }[] {
-	const out: { pos: number; end: number }[] = [];
+function scriptComments(code: string): Range[] {
+	const body = code.replace(/^#!.*/, (line) => ' '.repeat(line.length)).replaceAll('</script', '<_script');
+	const open = '<script lang="ts">';
+	return parsedComments(`${open}${body}</script>`).comments.map((c) => ({
+		pos: c.pos - open.length,
+		end: c.end - open.length,
+	}));
+}
+
+function cssComments(code: string): Range[] {
+	const out: Range[] = [];
 	let quote = '';
 	for (let i = 0; i < code.length; i++) {
 		const c = code[i];
@@ -53,8 +50,8 @@ function cssComments(code: string): { pos: number; end: number }[] {
 	return out;
 }
 
-function hashComments(code: string): { pos: number; end: number }[] {
-	const out: { pos: number; end: number }[] = [];
+function hashComments(code: string): Range[] {
+	const out: Range[] = [];
 	let offset = 0;
 	for (const line of code.split('\n')) {
 		let quote = '';
@@ -75,7 +72,7 @@ function hashComments(code: string): { pos: number; end: number }[] {
 	return out;
 }
 
-function sqlComments(code: string): { pos: number; end: number }[] {
+function sqlComments(code: string): Range[] {
 	const out = cssComments(code);
 	let offset = 0;
 	for (const line of code.split('\n')) {
@@ -87,17 +84,8 @@ function sqlComments(code: string): { pos: number; end: number }[] {
 	return out;
 }
 
-function svelteComments(code: string): { pos: number; end: number }[] {
-	const ast = parse(code, { modern: true });
-	const out: { pos: number; end: number }[] = [];
-	for (const script of [ast.instance, ast.module]) {
-		if (!script) continue;
-		const start = code.indexOf('>', script.start) + 1;
-		const end = code.lastIndexOf('</script', script.end);
-		for (const c of scriptComments(code.slice(start, end), ts.ScriptKind.TS)) {
-			out.push({ pos: start + c.pos, end: start + c.end });
-		}
-	}
+function svelteComments(code: string): Range[] {
+	const { ast, comments: out } = parsedComments(code);
 	if (ast.css) {
 		const start = ast.css.content.start;
 		for (const c of cssComments(ast.css.content.styles)) out.push({ pos: start + c.pos, end: start + c.end });
@@ -118,8 +106,7 @@ function svelteComments(code: string): { pos: number; end: number }[] {
 
 function commentsFor(file: string, code: string) {
 	const name = file.split('/').pop() ?? file;
-	if (/\.(ts|mts|cts)$/.test(file)) return scriptComments(code, ts.ScriptKind.TS);
-	if (/\.(js|mjs|cjs)$/.test(file)) return scriptComments(code, ts.ScriptKind.JS);
+	if (/\.[mc]?[tj]s$/.test(file)) return scriptComments(code);
 	if (file.endsWith('.svelte')) return svelteComments(code);
 	if (file.endsWith('.css')) return cssComments(code);
 	if (file.endsWith('.html'))
