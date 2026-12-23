@@ -12,7 +12,15 @@ export type QueueItem = {
 	progress: number;
 	status: 'waiting' | 'sending' | 'done' | 'failed';
 	error: string;
+	note: string;
 };
+
+const canBePdf = /\.(docx?|docm|pptx?|pptm|ppsx|xlsx?|xlsm|od[tsp]|rtf|key|pages|numbers|txt|csv)$/i;
+
+function downloadNote(name: string) {
+	const note = 'Investors can only download this file, even on links with downloads off.';
+	return canBePdf.test(name) ? `${note} Upload a PDF instead to get the watermark and page tracking.` : note;
+}
 
 function put(url: string, file: File, onProgress: (share: number) => void) {
 	return new Promise<void>((resolve, reject) => {
@@ -42,7 +50,15 @@ class UploadQueue {
 
 	add(files: File[], target: UploadTarget) {
 		for (const file of files)
-			this.items.push({ id: this.#next++, file, target, progress: 0, status: 'waiting', error: '' });
+			this.items.push({
+				id: this.#next++,
+				file,
+				target,
+				progress: 0,
+				status: 'waiting',
+				error: '',
+				note: '',
+			});
 		void this.#run();
 	}
 
@@ -72,7 +88,8 @@ class UploadQueue {
 				size: item.file.size,
 			});
 			await put(created.url, item.file, (share) => (item.progress = share));
-			await op('finish_upload', { uploadId: created.uploadId });
+			const finished = await op<{ file: { kind: string } }>('finish_upload', { uploadId: created.uploadId });
+			if (finished.file.kind === 'download') item.note = downloadNote(item.file.name);
 			item.status = 'done';
 			item.progress = 1;
 		} catch (e) {

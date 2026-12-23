@@ -20,7 +20,7 @@ Prefer a library to writing the same thing ourselves.
 | Lint and format                        | Biome                                                                                                                                                         | yes    |
 | MCP                                    | `@modelcontextprotocol/server` 2.x (`createMcpHandler`)                                                                                                       | yes    |
 | PDF viewing and page count             | pdfjs-dist                                                                                                                                                    | yes    |
-| PDF writing                            | `@cantoo/pdf-lib`                                                                                                                                             | yes    |
+| PDF writing                            | `@cantoo/pdf-lib`; `fontkit` and `@fontsource/noto-sans` for names outside Latin-1 in the index                                                               | yes    |
 | Zip streaming                          | archiver                                                                                                                                                      | yes    |
 | Logo re-encoding                       | sharp                                                                                                                                                         | yes    |
 | Markdown                               | markdown-it with HTML off, a restricted text-color rule for welcomes, and ProseMirror for visual welcome editing                                              | yes    |

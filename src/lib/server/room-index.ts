@@ -1,10 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { PDFDocument, rgb, StandardFonts } from '@cantoo/pdf-lib';
+import { PDFDocument, rgb } from '@cantoo/pdf-lib';
 import { csvCell } from './csv.ts';
 import { database } from './db/index.ts';
 import { exportTtlMs } from './exports.ts';
 import { newId } from './ids.ts';
+import { indexTypeface } from './index-fonts.ts';
 import { roomTree } from './rooms.ts';
 import { localPath, requireDiskSpace } from './storage.ts';
 
@@ -47,39 +48,36 @@ export function indexCsv(roomId: string) {
 
 export async function indexPdf(roomId: string, roomName: string) {
 	const doc = await PDFDocument.create();
-	const font = await doc.embedFont(StandardFonts.Helvetica);
-	const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-	const supported = new Set(font.getCharacterSet());
+	const regular = await indexTypeface(doc, false);
+	const bold = await indexTypeface(doc, true);
 	const width = 595;
 	const height = 842;
 	const margin = 50;
 	let page = doc.addPage([width, height]);
 	let y = height - margin;
-	const line = (text: string, size: number, f = font, x = margin, color = rgb(0.1, 0.1, 0.1)) => {
+	const line = async (text: string, size: number, draw = regular, x = margin, color = rgb(0.1, 0.1, 0.1)) => {
 		if (y < margin + size) {
 			page = doc.addPage([width, height]);
 			y = height - margin;
 		}
-		let t = [...text].map((c) => (supported.has(c.codePointAt(0) as number) ? c : '?')).join('');
-		while (t.length > 3 && f.widthOfTextAtSize(t, size) > width - x - margin) t = `${t.slice(0, -4)}...`;
-		page.drawText(t, { x, y, size, font: f, color });
+		await draw(page, text, { x, y, size, color, maxWidth: width - x - margin });
 		y -= size + 6;
 	};
-	line(`${roomName}: index`, 18, bold);
-	line(
+	await line(`${roomName}: index`, 18, bold);
+	await line(
 		`Made ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`,
 		9,
-		font,
+		regular,
 		margin,
 		rgb(0.45, 0.45, 0.45),
 	);
 	y -= 8;
 	for (const r of rows(roomId)) {
 		const indent = margin + Math.min(r.depth, 20) * 14;
-		line(
+		await line(
 			`${r.number}  ${r.title}${r.type === 'Folder' ? '' : `  (${r.type})`}`,
 			11,
-			r.type === 'Folder' ? bold : font,
+			r.type === 'Folder' ? bold : regular,
 			indent,
 		);
 	}

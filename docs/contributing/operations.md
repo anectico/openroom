@@ -189,8 +189,10 @@ with their permissions, link defaults, the current NDA text and branding. It nev
 investors, activity, questions, FAQ or file requests.
 
 `export_room_index` writes the numbered index of folders and files as CSV (cells that start with a
-formula character are escaped) or PDF (the standard Helvetica font, so letters outside Latin-1 show
-as `?`), kept 24 hours like other exports.
+formula character are escaped) or PDF, kept 24 hours like other exports. A line Helvetica can show uses
+it; any other line uses Noto Sans, embedding only the letters needed, which covers Latin, Cyrillic, Greek,
+Vietnamese and Devanagari. Other scripts, such as Arabic, Hebrew, Chinese, Japanese and Korean, show as
+`?`; the CSV holds every name in full.
 
 ## Freeze and archive
 

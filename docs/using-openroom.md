@@ -67,7 +67,8 @@ other types are download-only. See [viewer behavior](contributing/viewer.md) for
 
 ![Documents on a phone](reviews/ui-refinement/after-documents-phone.jpg)
 
-Export an index as PDF or CSV from Document options. **Download whole room as ZIP** is there too; the
+Export an index as PDF or CSV from Document options. The PDF shows Latin, Cyrillic, Greek, Vietnamese
+and Devanagari names; use the CSV for other scripts. **Download whole room as ZIP** is there too; the
 status shows while the archive is being prepared. Large exports need free space on the server even
 when documents live in S3.
 
