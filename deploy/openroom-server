@@ -208,6 +208,8 @@ Usage: openroom-server <command> [--yes]
   restore [--at TIME] [--from URL]
                        restore a fresh data volume using the existing secret key
   reset-password EMAIL  print a one-time link that sets a member's new password
+  reset-two-factor EMAIL
+                       turn off two-factor sign-in for a member who lost their codes
   create-api-key EMAIL  print a new API key for that member [--name NAME] [--json]
   cancel-rollback       drop a pending rollback so the next start keeps the current database
   logs                  follow the app's logs
@@ -230,6 +232,7 @@ case "$command" in
 	set-domain) cmd_set_domain "$@" ;;
 	restore) cmd_restore "$@" ;;
 	reset-password) [[ -n "${1:-}" ]] || die "usage: reset-password EMAIL"; in_app reset-password "$@" ;;
+	reset-two-factor) [[ -n "${1:-}" ]] || die "usage: reset-two-factor EMAIL"; in_app reset-two-factor "$@" ;;
 	create-api-key) [[ -n "${1:-}" ]] || die "usage: create-api-key EMAIL [--name NAME]"; in_app create-api-key "$@" ;;
 	cancel-rollback) in_app cancel-rollback ;;
 	logs) compose logs -f app ;;

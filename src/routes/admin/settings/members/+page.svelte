@@ -105,7 +105,7 @@
 				<Table.Row class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 p-4 sm:table-row sm:p-0">
 					<Table.Cell class="min-w-0 whitespace-normal p-0 sm:p-2">
 						<p class="font-medium">{m.name}</p>
-						<p class="text-xs break-all text-muted-foreground">{m.email}{m.id === data.member?.id ? ' (you)' : ''}</p><p class="mt-1 text-xs text-muted-foreground sm:hidden">Active <When at={m.lastActiveAt} timeZone={data.timeZone} /></p>
+						<p class="text-xs break-all text-muted-foreground">{m.email}{m.id === data.member?.id ? ' (you)' : ''}</p>{#if m.twoFactor}<p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><ShieldCheck class="size-3" aria-hidden="true" />Two-factor on</p>{/if}<p class="mt-1 text-xs text-muted-foreground sm:hidden">Active <When at={m.lastActiveAt} timeZone={data.timeZone} /></p>
 					</Table.Cell>
 					<Table.Cell class="p-0 sm:p-2">
 						{#if m.id === data.member?.id}
@@ -119,6 +119,16 @@
 					<Table.Cell class="hidden text-sm text-muted-foreground sm:table-cell"><When at={m.lastActiveAt} timeZone={data.timeZone} /></Table.Cell>
 					<Table.Cell class="col-span-2 p-0 pt-2 empty:hidden sm:table-cell sm:p-2">
 						{#if m.id !== data.member?.id}
+							<div class="flex flex-wrap gap-1 sm:justify-end">
+							{#if m.twoFactor}
+								<DangerAction
+									operation="reset_member_two_factor"
+									input={{ memberId: m.id }}
+									label="Reset two-factor"
+									title="Reset two-factor sign-in for {m.email}?"
+									success="Two-factor sign-in reset"
+								/>
+							{/if}
 							<DangerAction
 								operation="remove_member"
 								input={{ memberId: m.id }}
@@ -127,6 +137,7 @@
 								title="Remove {m.email}?"
 								success="Member removed"
 							/>
+							</div>
 						{/if}
 					</Table.Cell>
 				</Table.Row>

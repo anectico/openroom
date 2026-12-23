@@ -57,13 +57,18 @@
                         "admin",
                         "observer"
                       ]
+                    },
+                    "twoFactor": {
+                      "type": "boolean",
+                      "description": "Whether signing in needs a code from an authenticator app."
                     }
                   },
                   "required": [
                     "id",
                     "name",
                     "email",
-                    "role"
+                    "role",
+                    "twoFactor"
                   ],
                   "additionalProperties": false
                 }
@@ -242,6 +247,10 @@
                               "number",
                               "null"
                             ]
+                          },
+                          "twoFactor": {
+                            "type": "boolean",
+                            "description": "Whether signing in needs a code from an authenticator app."
                           }
                         },
                         "required": [
@@ -250,7 +259,8 @@
                           "email",
                           "role",
                           "createdAt",
-                          "lastActiveAt"
+                          "lastActiveAt",
+                          "twoFactor"
                         ],
                         "additionalProperties": false
                       }
@@ -717,6 +727,10 @@
                         "number",
                         "null"
                       ]
+                    },
+                    "twoFactor": {
+                      "type": "boolean",
+                      "description": "Whether signing in needs a code from an authenticator app."
                     }
                   },
                   "required": [
@@ -725,7 +739,8 @@
                     "email",
                     "role",
                     "createdAt",
-                    "lastActiveAt"
+                    "lastActiveAt",
+                    "twoFactor"
                   ],
                   "additionalProperties": false
                 }
@@ -788,6 +803,93 @@
       "delete": {
         "operationId": "remove_member",
         "summary": "Remove a member: signs them out everywhere and revokes their API keys. The last owner cannot be removed.",
+        "description": "Needs the owner role. Destructive: without confirm: true it answers 409 with what would change.",
+        "x-openroom-role": "owner",
+        "x-openroom-destructive": true,
+        "parameters": [
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "confirm": {
+                    "description": "Set to true only after your person agreed to the change described in the confirmation answer.",
+                    "type": "boolean"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/members/{memberId}/two-factor": {
+      "delete": {
+        "operationId": "reset_member_two_factor",
+        "summary": "Turn off two-factor sign-in for another member who lost their authenticator app and backup codes. Signs them out everywhere; they can set it up again.",
         "description": "Needs the owner role. Destructive: without confirm: true it answers 409 with what would change.",
         "x-openroom-role": "owner",
         "x-openroom-destructive": true,

@@ -48,6 +48,7 @@ import {
 	listMembers,
 	removeMember,
 	resendInvite,
+	resetMemberTwoFactor,
 	updateProfile,
 } from './members.ts';
 import { getNda, publishNda } from './nda.ts';
@@ -104,6 +105,7 @@ export const operations: Operation[] = [
 	cancelInvite,
 	changeMemberRole,
 	removeMember,
+	resetMemberTwoFactor,
 	listApiKeys,
 	createApiKey,
 	revokeApiKey,

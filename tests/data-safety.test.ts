@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { after, test } from 'node:test';
-import { type App, Investor, pdf, startApp } from './harness.ts';
+import { type App, authenticatorCode, Investor, Member, pdf, startApp } from './harness.ts';
 
 const directories = new Set<string>();
 after(() => {
@@ -49,6 +49,39 @@ test('data survives a restart, and unsafe starts are refused', async () => {
 	const older = await start(rotated);
 	assert.equal(older.started, false);
 	await older.stop();
+});
+
+test('two-factor sign-in keeps working after the secret key is rotated', async () => {
+	const env = { ADDRESS_HEADER: 'x-forwarded-for' };
+	const password = 'a-long-test-password';
+	const first = await start(undefined, env);
+	const owner = new Member(first.origin);
+	await owner.signIn('owner@example.test', password);
+	const setup = await owner.auth('two-factor/enable', { password });
+	const uri = setup.body.totpURI;
+	assert.equal((await owner.auth('two-factor/verify-totp', { code: authenticatorCode(uri) })).status, 200);
+	await first.stop();
+
+	const rotated = await start(first, {
+		...env,
+		OPENROOM_SECRET_KEY: randomBytes(32).toString('hex'),
+		OPENROOM_SECRET_KEY_PREVIOUS: first.env.OPENROOM_SECRET_KEY ?? '',
+	});
+	assert.ok(rotated.started, rotated.log());
+	await rotated.stop();
+
+	const settled = await start(rotated, env);
+	assert.ok(settled.started, settled.log());
+	for (const [path, code] of [
+		['two-factor/verify-totp', authenticatorCode(uri)],
+		['two-factor/verify-backup-code', setup.body.backupCodes[0]],
+	]) {
+		const member = new Member(settled.origin);
+		assert.equal((await member.signIn('owner@example.test', password)).body.twoFactorRedirect, true);
+		assert.equal((await member.auth(path, { code })).status, 200);
+		assert.equal(await member.signedIn(), true);
+	}
+	await settled.stop();
 });
 
 test('deleting one copy of a duplicated room keeps the other’s documents', async () => {

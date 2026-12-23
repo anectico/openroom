@@ -106,6 +106,8 @@ Backups and released object bytes remain separate. Daily released-object cleanup
 See [configuration](../configuration.md#rotating-the-secret-key). The code is in
 `src/lib/server/rotation.ts`: at start it walks `settings.value_enc`, `links.token_enc`,
 `webhooks.secret_enc` and `webhooks.url_enc` in one transaction and re-encrypts values that only the previous key opens.
+`two_factor.secret` and `two_factor.backup_codes` use Better Auth's own encryption under a key derived
+from the same secret, so they are re-encrypted with its helpers in that transaction.
 
 Investor exports also include visible document ID/version snapshots with visit timestamps and exact
 reply read markers. Erasure removes both `investor_visits` and `message_reads`, including rows owned

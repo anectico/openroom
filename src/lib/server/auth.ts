@@ -2,6 +2,7 @@ import { apiKey } from '@better-auth/api-key';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { twoFactor } from 'better-auth/plugins/two-factor';
 import { writeAudit } from './audit.ts';
 import { database, schema } from './db/index.ts';
 import { emailReady, sendEmail } from './email.ts';
@@ -30,6 +31,16 @@ function hasPassword(userId: string) {
 	return !!database()
 		.sqlite.prepare("SELECT 1 FROM account WHERE user_id = ? AND provider_id = 'credential'")
 		.get(userId);
+}
+
+export function forgetTrustedDevices(userId: string) {
+	database()
+		.sqlite.prepare("DELETE FROM verification WHERE identifier LIKE 'trust-device-%' AND value = ?")
+		.run(userId);
+}
+
+function auditMember(operation: string, userId: string) {
+	writeAudit({ userId, operation, targetType: 'member', targetId: userId });
 }
 
 function recentResets(userId: string) {
@@ -83,13 +94,8 @@ function createAuth() {
 				} catch {}
 			},
 			onPasswordReset: async ({ user }) => {
-				const inviteId = acceptInvite(user.id);
-				writeAudit({
-					userId: user.id,
-					operation: inviteId ? 'accept_invite' : 'reset_password',
-					targetType: 'member',
-					targetId: user.id,
-				});
+				forgetTrustedDevices(user.id);
+				auditMember(acceptInvite(user.id) ? 'accept_invite' : 'reset_password', user.id);
 			},
 		},
 		user: {
@@ -104,6 +110,16 @@ function createAuth() {
 			updateAge: 60 * 60 * 24,
 		},
 		databaseHooks: {
+			user: {
+				update: {
+					after: async (user, ctx) => {
+						if (ctx?.path === '/two-factor/verify-totp') auditMember('enable_two_factor', user.id);
+						if (ctx?.path !== '/two-factor/disable') return;
+						forgetTrustedDevices(user.id);
+						auditMember('disable_two_factor', user.id);
+					},
+				},
+			},
 			session: {
 				create: {
 					before: async (session) => {
@@ -120,16 +136,24 @@ function createAuth() {
 		},
 		hooks: {
 			after: createAuthMiddleware(async (ctx) => {
-				if (ctx.path !== '/change-password') return;
-				const userId = ctx.context.session?.user.id;
-				if (!userId || ctx.context.returned instanceof APIError) return;
-				writeAudit({ userId, operation: 'change_password', targetType: 'member', targetId: userId });
+				if (ctx.context.returned instanceof APIError) return;
+				const userId = (ctx.context.newSession ?? ctx.context.session)?.user.id;
+				if (!userId) return;
+				if (ctx.path === '/change-password') {
+					forgetTrustedDevices(userId);
+					auditMember('change_password', userId);
+				}
+				if (ctx.path === '/two-factor/generate-backup-codes') auditMember('create_backup_codes', userId);
+				if (ctx.path === '/two-factor/verify-backup-code') auditMember('use_backup_code', userId);
 			}),
 		},
 		disabledPaths: [
 			'/update-user',
 			'/delete-user',
 			'/change-email',
+			'/two-factor/get-totp-uri',
+			'/two-factor/send-otp',
+			'/two-factor/verify-otp',
 			'/api-key/create',
 			'/api-key/update',
 			'/api-key/delete',
@@ -150,6 +174,7 @@ function createAuth() {
 				rateLimit: { enabled: false },
 				enableMetadata: true,
 			}),
+			twoFactor({ issuer: `OpenRoom (${new URL(origin).host})` }),
 		],
 	});
 }

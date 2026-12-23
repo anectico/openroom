@@ -1,4 +1,4 @@
-import { authContext, inviteDays } from './auth.ts';
+import { authContext, forgetTrustedDevices, inviteDays } from './auth.ts';
 import { database } from './db/index.ts';
 import { publicOrigin } from './origin.ts';
 import { randomToken } from './secrets.ts';
@@ -13,11 +13,14 @@ export type MemberRow = {
 	role: Role;
 	removed_at: number | null;
 	created_at: number;
+	two_factor_enabled: number;
 };
 
 export function findMember(id: string) {
 	return database()
-		.sqlite.prepare('SELECT id, name, email, role, removed_at, created_at FROM user WHERE id = ?')
+		.sqlite.prepare(
+			'SELECT id, name, email, role, removed_at, created_at, two_factor_enabled FROM user WHERE id = ?',
+		)
 		.get(id) as MemberRow | undefined;
 }
 
@@ -34,7 +37,7 @@ export function touchMember(id: string) {
 export function findMemberByEmail(email: string) {
 	return database()
 		.sqlite.prepare(
-			'SELECT id, name, email, role, removed_at, created_at FROM user WHERE email = ? AND removed_at IS NULL',
+			'SELECT id, name, email, role, removed_at, created_at, two_factor_enabled FROM user WHERE email = ? AND removed_at IS NULL',
 		)
 		.get(email) as MemberRow | undefined;
 }
@@ -94,4 +97,16 @@ export function deletePasswordLinks(userId: string) {
 	database()
 		.sqlite.prepare("DELETE FROM verification WHERE identifier LIKE 'reset-password:%' AND value = ?")
 		.run(userId);
+}
+
+export function clearTwoFactor(userId: string) {
+	const sqlite = database().sqlite;
+	sqlite
+		.transaction(() => {
+			sqlite.prepare('DELETE FROM two_factor WHERE user_id = ?').run(userId);
+			sqlite.prepare('UPDATE user SET two_factor_enabled = 0 WHERE id = ?').run(userId);
+			sqlite.prepare('DELETE FROM session WHERE user_id = ?').run(userId);
+			forgetTrustedDevices(userId);
+		})
+		.immediate();
 }

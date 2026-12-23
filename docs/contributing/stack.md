@@ -13,7 +13,7 @@ Prefer a library to writing the same thing ourselves.
 | Jobs and schedules                     | Our `jobs` table and worker loop                                                                                                                              | yes    |
 | Validation                             | Zod 4 in every operation; pages post JSON to the operations                                                                                                   | yes    |
 | API description                        | Zod 4's `z.toJSONSchema`                                                                                                                                      | yes    |
-| Members, sessions, passwords, API keys | Better Auth with `@better-auth/api-key`, without its admin plugin                                                                                             | yes    |
+| Members, sessions, passwords, API keys | Better Auth with `@better-auth/api-key` and its two-factor plugin, without its admin plugin; `uqr` draws the QR code                                          | yes    |
 | File type from content                 | file-type                                                                                                                                                     | yes    |
 | File storage                           | FlyDrive disk/S3; AWS SDK S3 client and multipart `@aws-sdk/lib-storage`                                                                                      | yes    |
 | Email                                  | Nodemailer and the `resend` SDK                                                                                                                               | yes    |

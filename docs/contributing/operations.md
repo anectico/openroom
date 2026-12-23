@@ -50,12 +50,19 @@ Better Auth (`src/lib/server/auth.ts`) holds members, sessions, passwords and AP
 - Removing a member keeps the `user` row as a tombstone (`removed-<id>@invalid`, the real email only
   as an HMAC) and deletes their sessions, password, keys and pending links.
 - Password resets, invite acceptance and password changes are written to the audit log.
+- Two-factor sign-in is Better Auth's `twoFactor` plugin with authenticator codes and backup codes; the
+  emailed-code routes and the route that shows the secret again are disabled. Turning it on or off,
+  new backup codes and each backup code used are audited. Trusted browsers are `trust-device-`
+  verification rows; changing or resetting the password, turning two-factor off or an owner's
+  `reset_member_two_factor` deletes them. The code is asked for only at password sign-in; API keys do
+  not use it.
 - Rate limits read the client IP from `x-openroom-ip`, which our server sets on every request from
   `ADDRESS_HEADER`/`XFF_DEPTH` or the socket, overwriting anything the client sent.
 
 On the server, `openroom-server reset-password <email>` prints a one-time link (valid 24 hours) and
 `openroom-server create-api-key <email>` prints a new key, so an agent can start without the admin
-pages.
+pages. `openroom-server reset-two-factor <email>` turns two-factor sign-in off and ends that member's
+sessions.
 
 ## The audit log
 

@@ -1,5 +1,5 @@
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -76,6 +76,7 @@ export class Investor {
 			headers: {
 				cookie: [...this.jar].map(([k, v]) => `${k}=${v}`).join('; '),
 				origin: this.origin,
+				'x-forwarded-for': '10.0.0.1',
 				...init.headers,
 			},
 		});
@@ -106,6 +107,44 @@ export class Investor {
 		await this.open();
 		return this.step('email', { email });
 	}
+}
+
+export class Member extends Investor {
+	constructor(origin: string) {
+		super(`${origin}/admin`);
+	}
+
+	async auth(path: string, body: Json) {
+		const response = await this.fetch(`/api/auth/${path}`, {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json',
+				'x-forwarded-for': `10.${[...randomBytes(3)].join('.')}`,
+			},
+			body: JSON.stringify(body),
+		});
+		return { status: response.status, body: ((await response.json()) ?? {}) as Json };
+	}
+
+	signIn(email: string, password: string) {
+		return this.auth('sign-in/email', { email, password });
+	}
+
+	async signedIn() {
+		return (await this.open()).status === 200;
+	}
+}
+
+export function authenticatorCode(uri: string, steps = 0) {
+	const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+	const secret = new URL(uri).searchParams.get('secret') ?? '';
+	const bits = [...secret].map((c) => alphabet.indexOf(c).toString(2).padStart(5, '0')).join('');
+	const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => Number.parseInt(b, 2)));
+	const counter = Buffer.alloc(8);
+	counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + steps));
+	const digest = createHmac('sha1', key).update(counter).digest();
+	const value = digest.readUInt32BE(digest[19] & 15) & 0x7fffffff;
+	return String(value % 1_000_000).padStart(6, '0');
 }
 
 export async function startApp(options: { env?: Record<string, string>; dataDir?: string } = {}) {
@@ -157,7 +196,11 @@ export async function startApp(options: { env?: Record<string, string>; dataDir?
 		ownerKey ||= keyFor('owner@example.test');
 		const response = await fetch(`${origin}/api/v1${path}`, {
 			method,
-			headers: { authorization: `Bearer ${key ?? ownerKey}`, 'content-type': 'application/json' },
+			headers: {
+				authorization: `Bearer ${key ?? ownerKey}`,
+				'content-type': 'application/json',
+				'x-forwarded-for': '10.0.0.1',
+			},
 			body: body === undefined ? undefined : JSON.stringify(body),
 		});
 		return { status: response.status, body: (await response.json()) as Json };

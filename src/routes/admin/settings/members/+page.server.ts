@@ -10,6 +10,7 @@ type Member = {
 	role: Role;
 	createdAt: number;
 	lastActiveAt: number | null;
+	twoFactor: boolean;
 };
 type Invite = {
 	id: string;

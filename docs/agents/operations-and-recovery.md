@@ -61,3 +61,11 @@ commit tests or code comments. Check affected access paths against real SQLite a
 then run `npm run lint`, `npm run build`, shell syntax checks and the Docker build. UI changes also
 need actual desktop and phone screenshots plus interactions. A clean-server install runbook and
 day-29 recovery remain required release work. Do not treat a local container drill as a VPS install.
+
+## A member who cannot sign in
+
+- Forgotten password: `openroom-server reset-password EMAIL` prints a one-time link for that member.
+- Lost authenticator app and backup codes: an owner calls `reset_member_two_factor` with the member's ID
+  (it asks for `confirm`), or run `openroom-server reset-two-factor EMAIL` on the server. Confirm with
+  the operator that the request really comes from that member first: until they set it up again, the
+  password alone signs in.

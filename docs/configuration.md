@@ -71,8 +71,8 @@ and checks again. Saved bucket credentials remain encrypted in SQLite; the secre
 
 ## Rotating the secret key
 
-`OPENROOM_SECRET_KEY` encrypts the saved secrets: email and S3 keys, link addresses and webhook
-signing secrets. It also signs members' sign-in sessions. To change it:
+`OPENROOM_SECRET_KEY` encrypts the saved secrets: email and S3 keys, link addresses, webhook
+signing secrets and members' two-factor secrets. It also signs members' sign-in sessions. To change it:
 
 1. In `.env`, move the current value to `OPENROOM_SECRET_KEY_PREVIOUS` and set a new
    `OPENROOM_SECRET_KEY` of at least 32 characters (`openssl rand -hex 32`).
