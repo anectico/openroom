@@ -40,7 +40,7 @@ function dispositionName(name: string) {
 }
 
 export async function serveVersion(version: Version, request: Request, attachment: boolean) {
-	const size = await objectSize(version.object_key);
+	const size = await objectSize(version.object_key, version.size);
 	const headers = new Headers({
 		'content-type': attachment ? 'application/octet-stream' : version.content_type,
 		'x-content-type-options': 'nosniff',

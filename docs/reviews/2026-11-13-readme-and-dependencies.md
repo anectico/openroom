@@ -24,4 +24,4 @@ S3 comparisons exercised actual SDK signing with fixed fictional credentials, wi
 
 The earlier bug-review report was corrected: a signed-out admin operation redirects to login with HTTP 303; the admin helper rejects the non-JSON response. REST API key failures return HTTP 401. The rejected false-success finding remains rejected, with its explanation corrected.
 
-The README image described above was superseded by the [investor-home layout correction](investor-layout-2026-11-13/README.md). Its original capture is preserved in that review as `screens/before.png`.
+The README image described above was superseded by the [investor-home layout correction](investor-layout-2026-11-13/README.md). Its original capture is preserved in that review as `screens/before.webp`.

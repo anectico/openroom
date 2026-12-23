@@ -231,6 +231,14 @@ export function trackOnce(ctx: ViewerContext, kind: 'file_open', fileId: string)
 	});
 }
 
+export function trackSourceRead(ctx: ViewerContext, fileId: string) {
+	if (ctx.preview || !ctx.session.viewer_id) return;
+	const welcome = sqlite()
+		.prepare('SELECT 1 FROM room_welcome_videos WHERE room_id = ? AND file_id = ?')
+		.get(ctx.room.id, fileId);
+	if (!welcome) trackOnce(ctx, 'file_open', fileId);
+}
+
 export function trackDownload(
 	ctx: ViewerContext,
 	fileId: string | null,

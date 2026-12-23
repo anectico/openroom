@@ -74,7 +74,13 @@ export async function objectBytes(key: string, range?: { start?: number; end?: n
 	return (await objectStorage(key)).getBytes(key, range ? { range } : undefined);
 }
 
-export async function objectSize(key: string) {
+export async function objectSize(key: string, knownSize = 0) {
+	if (knownSize > 0 && s3Config()) {
+		const row = database().sqlite.prepare('SELECT location FROM objects WHERE key = ?').get(key) as
+			| { location: StorageLocation }
+			| undefined;
+		if (row?.location === 's3') return knownSize;
+	}
 	return (await (await objectStorage(key)).getMetaData(key)).contentLength;
 }
 

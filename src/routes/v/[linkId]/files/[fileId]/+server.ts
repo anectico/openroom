@@ -3,7 +3,7 @@ import { fileVisible } from '#lib/server/viewer/access.ts';
 import { requireViewer } from '#lib/server/viewer/context.ts';
 import { hit } from '#lib/server/viewer/ratelimit.ts';
 import { currentVersion, serveVersion } from '#lib/server/viewer/serve.ts';
-import { trackDownload } from '#lib/server/viewer/tracking.ts';
+import { trackDownload, trackSourceRead } from '#lib/server/viewer/tracking.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async (event) => {
@@ -27,5 +27,6 @@ export const GET: RequestHandler = async (event) => {
 	const response = await serveVersion(version, event.request, attachment);
 	if (attachment && event.request.method !== 'HEAD' && response.ok)
 		trackDownload(ctx, event.params.fileId, false, event.request.headers.get('range'));
+	else if (event.request.method !== 'HEAD' && response.ok) trackSourceRead(ctx, event.params.fileId);
 	return response;
 };

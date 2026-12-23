@@ -62,19 +62,19 @@ Browser testing and visual review verified these corrections:
 - Resizing a PDF retains the open tools panel instead of scrolling away to a page.
 - Thumbnail previews also carry the investor watermark, and keyboard Find focuses its input.
 
-![Changed documents on desktop](ui-attention-2026-11-13/changes-desktop.png)
+![Changed documents on desktop](ui-attention-2026-11-13/changes-desktop.webp)
 
-![Unread replies on mobile](ui-attention-2026-11-13/questions-mobile.png)
+![Unread replies on mobile](ui-attention-2026-11-13/questions-mobile.webp)
 
-![Upload receipt on mobile](ui-attention-2026-11-13/receipt-mobile.png)
+![Upload receipt on mobile](ui-attention-2026-11-13/receipt-mobile.webp)
 
-![Closed request history](ui-attention-2026-11-13/closed-mobile.png)
+![Closed request history](ui-attention-2026-11-13/closed-mobile.webp)
 
-![PDF search](ui-attention-2026-11-13/pdf-search-desktop.png)
+![PDF search](ui-attention-2026-11-13/pdf-search-desktop.webp)
 
-![Watermarked page thumbnails](ui-attention-2026-11-13/pdf-thumbnails-desktop.png)
+![Watermarked page thumbnails](ui-attention-2026-11-13/pdf-thumbnails-desktop.webp)
 
-![Narrow PDF thumbnail layout](ui-attention-2026-11-13/pdf-thumbnails-320.png)
+![Narrow PDF thumbnail layout](ui-attention-2026-11-13/pdf-thumbnails-320.webp)
 
 ## Scope and limits
 

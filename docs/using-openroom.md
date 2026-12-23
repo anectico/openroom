@@ -87,6 +87,7 @@ Links inherit **Settings → Link defaults** unless they override a field. Choos
 verification and NDA requirements under **Investor access**. **Document protection** controls
 watermarks, screenshot protection and downloads. Add up to five entry questions and choose which
 are required. Under **Activity tracking**, set the reading threshold and visit notifications.
+A link can ask its own questions, or none, under **Questions before viewing** in the link editor.
 **Save defaults** applies edited settings to links that inherit them. When a change to email
 verification, NDA, watermark, screenshot protection or downloads reaches active links, OpenRoom names
 those links and asks you to confirm with **Save and apply**. **Discard** restores the saved values.

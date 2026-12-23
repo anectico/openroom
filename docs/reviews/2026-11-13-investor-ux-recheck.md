@@ -50,29 +50,29 @@ a new dashboard or major navigation redesign is unnecessary for this pass.
 
 ### Home: collapsed note reopens after review
 
-![Welcome before marking a document reviewed](ui-investor-recheck-2026-11-13/welcome-before-review-390.png)
+![Welcome before marking a document reviewed](ui-investor-recheck-2026-11-13/welcome-before-review-390.webp)
 
-![Welcome after the review action](ui-investor-recheck-2026-11-13/welcome-after-review-390.png)
+![Welcome after the review action](ui-investor-recheck-2026-11-13/welcome-after-review-390.webp)
 
 ### Conversation: long text and long threads
 
-![A long URL overflows the conversation](ui-investor-recheck-2026-11-13/conversation-long-url-390.png)
+![A long URL overflows the conversation](ui-investor-recheck-2026-11-13/conversation-long-url-390.webp)
 
-![Long conversation opens at the oldest messages](ui-investor-recheck-2026-11-13/conversation-long-390.png)
+![Long conversation opens at the oldest messages](ui-investor-recheck-2026-11-13/conversation-long-390.webp)
 
 ### Reader and PDF panels
 
-![Document end has no completion action](ui-investor-recheck-2026-11-13/reader-end-390.png)
+![Document end has no completion action](ui-investor-recheck-2026-11-13/reader-end-390.webp)
 
-![Page 8 is selected but below the thumbnail viewport](ui-investor-recheck-2026-11-13/thumbnails-current-8-320.png)
+![Page 8 is selected but below the thumbnail viewport](ui-investor-recheck-2026-11-13/thumbnails-current-8-320.webp)
 
-![Result 12 is selected but below the reopened search viewport](ui-investor-recheck-2026-11-13/search-reopened-page12-320.png)
+![Result 12 is selected but below the reopened search viewport](ui-investor-recheck-2026-11-13/search-reopened-page12-320.webp)
 
 ### Versions and submissions
 
-![New version resets progress without an explanation](ui-investor-recheck-2026-11-13/checklist-new-version-390.png)
+![New version resets progress without an explanation](ui-investor-recheck-2026-11-13/checklist-new-version-390.webp)
 
-![Upload area still precedes the receipt](ui-investor-recheck-2026-11-13/request-receipt-390.png)
+![Upload area still precedes the receipt](ui-investor-recheck-2026-11-13/request-receipt-390.webp)
 
 [Measured geometry and browser errors](ui-investor-recheck-2026-11-13/observations.json).
 

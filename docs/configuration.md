@@ -27,6 +27,10 @@ the server.
 | `CLOUDFLARE_EMAIL_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN` | Send through Cloudflare Email Sending using an account-scoped sending token.     |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`      | Send through any SMTP server (port 587 by default; 465 uses TLS from the start). |
 
+| Variable     | Default                       | What it does                                                                                                               |
+| ------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `SOURCE_URL` | this release's code on GitHub | An `https` address for the "Source code" link on every page. Set it when you run a modified version, as the AGPL-3.0 asks. |
+
 The display name in `EMAIL_FROM` (`Acme` in `Acme <rooms@acme.com>`), or in the sender saved in the
 admin pages, is shown to investors at the gate as "Shared by Acme". Without a display name the line
 is hidden.

@@ -64,18 +64,18 @@ were removed after preserving the evidence.
 [boundary results](ui-completion-polish-2026-11-13/boundary-results.json), and
 [final-build results](ui-completion-polish-2026-11-13/final-results.json).
 
-![Desktop home with compact reviewed documents](ui-completion-polish-2026-11-13/home-1440.png)
+![Desktop home with compact reviewed documents](ui-completion-polish-2026-11-13/home-1440.webp)
 
-![New-version explanation](ui-completion-polish-2026-11-13/home-new-version-390.png)
+![New-version explanation](ui-completion-polish-2026-11-13/home-new-version-390.webp)
 
-![Conversation text wrapping and shortcuts](ui-completion-polish-2026-11-13/conversation-long-390.png)
+![Conversation text wrapping and shortcuts](ui-completion-polish-2026-11-13/conversation-long-390.webp)
 
-![Current thumbnail visible at 320 px](ui-completion-polish-2026-11-13/thumbnail-current-8-320.png)
+![Current thumbnail visible at 320 px](ui-completion-polish-2026-11-13/thumbnail-current-8-320.webp)
 
-![Selected search result visible at 320 px](ui-completion-polish-2026-11-13/search-current-12-320.png)
+![Selected search result visible at 320 px](ui-completion-polish-2026-11-13/search-current-12-320.webp)
 
-![PDF completion at 320 px](ui-completion-polish-2026-11-13/reader-completion-320.png)
+![PDF completion at 320 px](ui-completion-polish-2026-11-13/reader-completion-320.webp)
 
-![Upload receipt first](ui-completion-polish-2026-11-13/request-receipt-390.png)
+![Upload receipt first](ui-completion-polish-2026-11-13/request-receipt-390.webp)
 
-![Returning to requests](ui-completion-polish-2026-11-13/requests-return-390.png)
+![Returning to requests](ui-completion-polish-2026-11-13/requests-return-390.webp)

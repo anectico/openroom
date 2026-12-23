@@ -66,18 +66,18 @@ The PDF return link was moved into the sticky toolbar after a test demonstrated 
 header link could overwrite the saved reading position. Final transition checks also verify that
 mounted components reset appropriately when switching investor sessions.
 
-![Investor home on desktop](ui-continuity-2026-11-13/home-desktop.png)
+![Investor home on desktop](ui-continuity-2026-11-13/home-desktop.webp)
 
-![Investor home on phone](ui-continuity-2026-11-13/home-phone.png)
+![Investor home on phone](ui-continuity-2026-11-13/home-phone.webp)
 
-![Reader on desktop](ui-continuity-2026-11-13/reader-desktop.png)
+![Reader on desktop](ui-continuity-2026-11-13/reader-desktop.webp)
 
-![Reader on phone](ui-continuity-2026-11-13/reader-phone.png)
+![Reader on phone](ui-continuity-2026-11-13/reader-phone.webp)
 
-![Search results](ui-continuity-2026-11-13/search-phone.png)
+![Search results](ui-continuity-2026-11-13/search-phone.webp)
 
-![Private question status](ui-continuity-2026-11-13/questions-phone.png)
+![Private question status](ui-continuity-2026-11-13/questions-phone.webp)
 
-![Question draft after connection failure](ui-continuity-2026-11-13/question-compose-phone.png)
+![Question draft after connection failure](ui-continuity-2026-11-13/question-compose-phone.webp)
 
-![ZIP connection retry](ui-continuity-2026-11-13/download-error-phone.png)
+![ZIP connection retry](ui-continuity-2026-11-13/download-error-phone.webp)

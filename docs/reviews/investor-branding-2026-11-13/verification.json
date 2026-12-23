@@ -34,103 +34,103 @@
 	"browserErrors": [],
 	"screenshots": [
 		{
-			"path": "screens/bright-accent.png",
+			"path": "screens/bright-accent.webp",
 			"pixelWidth": 1440,
 			"pixelHeight": 1624,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/configured-demo-desktop.png",
+			"path": "screens/configured-demo-desktop.webp",
 			"pixelWidth": 2560,
 			"pixelHeight": 3198,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/configured-demo-phone.png",
+			"path": "screens/configured-demo-phone.webp",
 			"pixelWidth": 780,
 			"pixelHeight": 3898,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/default-brand-phone.png",
+			"path": "screens/default-brand-phone.webp",
 			"pixelWidth": 320,
 			"pixelHeight": 2122,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/long-welcome-excerpt.png",
+			"path": "screens/long-welcome-excerpt.webp",
 			"pixelWidth": 1440,
 			"pixelHeight": 1498,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/owner-preview-desktop.png",
+			"path": "screens/owner-preview-desktop.webp",
 			"pixelWidth": 640,
 			"pixelHeight": 711,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/owner-preview-phone.png",
+			"path": "screens/owner-preview-phone.webp",
 			"pixelWidth": 640,
 			"pixelHeight": 927,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/questions-branded.png",
+			"path": "screens/questions-branded.webp",
 			"pixelWidth": 1440,
 			"pixelHeight": 1000,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/reader-desktop.png",
+			"path": "screens/reader-desktop.webp",
 			"pixelWidth": 1440,
 			"pixelHeight": 1000,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/reader-phone.png",
+			"path": "screens/reader-phone.webp",
 			"pixelWidth": 390,
 			"pixelHeight": 900,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/readme-preview-1000.png",
+			"path": "screens/readme-preview-1000.webp",
 			"pixelWidth": 1000,
 			"pixelHeight": 1474,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/readme-preview-390.png",
+			"path": "screens/readme-preview-390.webp",
 			"pixelWidth": 390,
 			"pixelHeight": 1055,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/return-collapsed.png",
+			"path": "screens/return-collapsed.webp",
 			"pixelWidth": 1440,
 			"pixelHeight": 1420,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/welcome-1440.png",
+			"path": "screens/welcome-1440.webp",
 			"pixelWidth": 1440,
 			"pixelHeight": 1533,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/welcome-320.png",
+			"path": "screens/welcome-320.webp",
 			"pixelWidth": 320,
 			"pixelHeight": 2150,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/welcome-390.png",
+			"path": "screens/welcome-390.webp",
 			"pixelWidth": 390,
 			"pixelHeight": 1973,
 			"visuallyInspected": true
 		},
 		{
-			"path": "screens/welcome-768.png",
+			"path": "screens/welcome-768.webp",
 			"pixelWidth": 768,
 			"pixelHeight": 1668,
 			"visuallyInspected": true

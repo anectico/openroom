@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, FolderClosed, LibraryBig, ListOrdered, MessagesSquare } from '@lucide/svelte';
+	import { tick } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
@@ -51,11 +52,15 @@
 		return null;
 	});
 	$effect(() => { places = data.preview || appearance ? [] : readingPlaces(data.readingScope); });
-	afterNavigate((navigation) => {
+	const pageSize = 100;
+	let shown = $state(pageSize);
+	afterNavigate(async (navigation) => {
 		if (navigation.type === 'popstate' || navigation.shallow || currentUrl.hash === '#all-documents') return;
 		const y = Number(currentUrl.searchParams.get('y'));
 		if (Number.isFinite(y) && y > 0) {
 			disableScrollHandling();
+			shown = Number.POSITIVE_INFINITY;
+			await tick();
 			window.scrollTo(0, Math.min(y, 1_000_000));
 		}
 	});
@@ -75,6 +80,7 @@
 			state: fromList ? { folderOrigin: { destination: folder, label: libraryTitle } } : {},
 			persistState: true,
 		});
+		shown = pageSize;
 		const library = document.getElementById('all-documents');
 		library?.focus({ preventScroll: true });
 		library?.scrollIntoView({ block: 'nearest' });
@@ -262,7 +268,7 @@
 			{/if}
 			{#if matches.length}
 				<ul aria-label="Document library" class={documentGrid}>
-					{#each matches as node (node.id)}
+					{#each matches.slice(0, shown) as node (node.id)}
 						<DocumentListItem name={node.name} kind={node.kind} size={node.size}
 							folderPath={changedOnly ? folderPaths.get(node.parentId ?? '') : undefined}
 							folder={node.type === 'folder'} childCount={childCounts.get(node.id) ?? 0}
@@ -270,6 +276,7 @@
 							previewDownload={appearance && canDownload(node.kind)} change={node.change} updatedAt={'updatedAt' in node ? node.updatedAt : undefined} onfolder={() => openFolder(node.id, true)} />
 					{/each}
 				</ul>
+				{#if matches.length > shown}<Button variant="outline" class="mt-3 min-h-11 w-full" onclick={() => (shown += pageSize)}>Show more ({matches.length - shown} left)</Button>{/if}
 			{:else}
 				<Empty.Root class="rounded-xl border bg-card py-14">
 					<Empty.Header>

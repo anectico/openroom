@@ -64,14 +64,14 @@ while the body scrolls. The restricted board document is visible in the member e
 from the investor view; three permitted cards are numbered consecutively. The disabled Save control
 in the pin captures indicates an unchanged draft.
 
-![Investor desktop](ui-personalization-2026-11-13/investor-desktop.png)
+![Investor desktop](ui-personalization-2026-11-13/investor-desktop.webp)
 
-![Investor phone](ui-personalization-2026-11-13/investor-phone.png)
+![Investor phone](ui-personalization-2026-11-13/investor-phone.webp)
 
-![Personal welcome desktop editor](ui-personalization-2026-11-13/welcome-editor-desktop.png)
+![Personal welcome desktop editor](ui-personalization-2026-11-13/welcome-editor-desktop.webp)
 
-![Personal welcome phone editor](ui-personalization-2026-11-13/welcome-editor-phone.png)
+![Personal welcome phone editor](ui-personalization-2026-11-13/welcome-editor-phone.webp)
 
-![Pinned documents desktop editor](ui-personalization-2026-11-13/pins-editor-desktop.png)
+![Pinned documents desktop editor](ui-personalization-2026-11-13/pins-editor-desktop.webp)
 
-![Pinned documents phone editor](ui-personalization-2026-11-13/pins-editor-phone.png)
+![Pinned documents phone editor](ui-personalization-2026-11-13/pins-editor-phone.webp)
