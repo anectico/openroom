@@ -1,12 +1,14 @@
-import { mkdirSync, rmSync, statSync } from 'node:fs';
+import { createReadStream, mkdirSync, rmSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { Readable } from 'node:stream';
 import { database } from './db/index.ts';
 import { newId } from './ids.ts';
 import { enqueue } from './jobs.ts';
 import { roomTree, type TreeNode } from './rooms.ts';
 import { sha256 } from './secrets.ts';
 import { deleteStoredKey, diskMarginBytes, freeDiskBytes, lazyObjectStream, localPath } from './storage.ts';
-import { visibleTree } from './viewer/access.ts';
+import { checkSessionId, type ViewerContext, visibleTree } from './viewer/access.ts';
+import { stampedCopy, stampText } from './viewer/stamp.ts';
 import { writeZip } from './zip.ts';
 
 export const exportTtlMs = 24 * 60 * 60_000;
@@ -66,18 +68,20 @@ export function memberExport(id: string, userId: string, role: string) {
 		: undefined;
 }
 
-type Entry = { path: string; key: string; size: number };
+type Entry = { path: string; key: string; size: number; kind: string; pages: number | null };
 
 function entries(tree: TreeNode[]): Entry[] {
 	const byId = new Map(tree.map((n) => [n.id, n]));
 	const files = sqlite().prepare(
-		`SELECT v.object_key, v.original_name, v.size FROM files f
+		`SELECT v.object_key, v.original_name, v.size, v.pages, f.kind FROM files f
 		JOIN file_versions v ON v.file_id = f.id AND v.version = f.current_version WHERE f.id = ?`,
 	);
 	const out: Entry[] = [];
 	for (const n of tree) {
 		if (n.type !== 'file') continue;
-		const v = files.get(n.id) as { object_key: string; original_name: string; size: number } | undefined;
+		const v = files.get(n.id) as
+			| { object_key: string; original_name: string; size: number; pages: number | null; kind: string }
+			| undefined;
 		if (!v) continue;
 		const parts = [`${n.number} ${safeName(n.name)}${extension(v.original_name)}`];
 		for (
@@ -86,21 +90,44 @@ function entries(tree: TreeNode[]): Entry[] {
 			p = p.parentId ? byId.get(p.parentId) : undefined
 		)
 			parts.unshift(`${p.number} ${safeName(p.name)}`);
-		out.push({ path: parts.join('/'), key: v.object_key, size: v.size });
+		out.push({ path: parts.join('/'), key: v.object_key, size: v.size, kind: v.kind, pages: v.pages });
 	}
 	return out;
 }
 
-function contents(roomId: string, linkId: string | null) {
+function viewerOf(sessionId: string | null) {
+	const check = sessionId ? checkSessionId(sessionId, { touch: false }) : null;
+	return check?.ok ? check.ctx : null;
+}
+
+function source(entry: Entry, viewer: ViewerContext | null) {
+	if (!viewer || entry.kind !== 'pdf') return lazyObjectStream(entry.key);
+	return Readable.from(
+		(async function* () {
+			const copy = await stampedCopy(viewer, {
+				object_key: entry.key,
+				size: entry.size,
+				kind: entry.kind,
+				pages: entry.pages,
+			});
+			yield* copy ? createReadStream(copy) : lazyObjectStream(entry.key);
+		})(),
+	);
+}
+
+function contents(roomId: string, linkId: string | null, sessionId: string | null) {
+	const viewer = viewerOf(sessionId);
+	const stamp = viewer && stampText(viewer);
 	const list = entries(linkId ? visibleTree(roomId, linkId) : roomTree(roomId));
-	const fingerprint = sha256(list.map((e) => `${e.path}\u0000${e.key}`).join('\n'));
-	return { list, fingerprint };
+	const parts = list.map((e) => `${e.path}\u0000${e.key}`);
+	if (stamp && list.some((e) => e.kind === 'pdf')) parts.push(`\u0000${stamp}`);
+	return { list, fingerprint: sha256(parts.join('\n')), viewer };
 }
 
 export function exportStillValid(row: ExportRow) {
 	if (row.kind !== 'zip') return true;
 	if (!row.room_id || !row.fingerprint) return false;
-	return contents(row.room_id, row.link_id).fingerprint === row.fingerprint;
+	return contents(row.room_id, row.link_id, row.requested_by_session).fingerprint === row.fingerprint;
 }
 
 export function createZipExport(input: {
@@ -111,7 +138,7 @@ export function createZipExport(input: {
 	sessionId: string | null;
 }) {
 	const now = Date.now();
-	const { fingerprint } = contents(input.roomId, input.linkId);
+	const { fingerprint } = contents(input.roomId, input.linkId, input.sessionId);
 	const mine = sqlite()
 		.prepare(
 			`SELECT * FROM exports WHERE kind = 'zip' AND room_id = ? AND link_id IS ? AND requested_by_session IS ? AND requested_by_user IS ?
@@ -191,7 +218,7 @@ export async function runZipExport(payload: unknown) {
 	const fail = (error: string) =>
 		sqlite().prepare("UPDATE exports SET status = 'failed', error = ? WHERE id = ?").run(error, exportId);
 	try {
-		const { list, fingerprint } = contents(row.room_id, row.link_id);
+		const { list, fingerprint, viewer } = contents(row.room_id, row.link_id, row.requested_by_session);
 		const total = list.reduce((sum, e) => sum + e.size, 0);
 		if (freeDiskBytes() < total + diskMarginBytes) {
 			fail('The server does not have enough free disk space for this zip.');
@@ -206,7 +233,7 @@ export async function runZipExport(payload: unknown) {
 		let done = 0;
 		await writeZip(
 			path,
-			list.map((entry) => ({ name: entry.path, source: lazyObjectStream(entry.key) })),
+			list.map((entry) => ({ name: entry.path, source: source(entry, viewer) })),
 			{ store: true },
 			() => {
 				done++;

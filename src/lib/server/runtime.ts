@@ -17,6 +17,7 @@ import { resumeTransfer, runStorageTransfer } from './storage-transfer.ts';
 import { checkSystemHealth, persistEnvironmentStorage, recordReplication } from './system-health.ts';
 import { cleanupUploads, resetInProgressUploads } from './uploads.ts';
 import { cleanupGates } from './viewer/gates.ts';
+import { cleanupStampedCopies } from './viewer/stamp.ts';
 import { runWebhookJob } from './webhooks.ts';
 
 export type RuntimeControl = {
@@ -58,7 +59,7 @@ function defineCoreJobs() {
 	defineJob('export.zip', runZipExport);
 	defineJob('export.archive', runArchive);
 	defineJob('webhook.deliver', runWebhookJob);
-	defineJob('exports.cleanup', () => cleanupExports(), { everyMs: 60 * 60_000 });
+	defineJob('exports.cleanup', () => cleanupTemporaryFiles(), { everyMs: 60 * 60_000 });
 	defineJob('gates.cleanup', () => cleanupGates(), { everyMs: 60 * 60_000 });
 	defineJob(
 		'uploads.cleanup',
@@ -67,6 +68,11 @@ function defineCoreJobs() {
 		},
 		{ everyMs: 60 * 60_000 },
 	);
+}
+
+async function cleanupTemporaryFiles() {
+	cleanupStampedCopies();
+	await cleanupExports();
 }
 
 export async function startRuntime() {

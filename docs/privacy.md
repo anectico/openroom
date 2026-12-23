@@ -16,7 +16,7 @@ mutation.
 The transaction ends and clears their viewer sessions, removes answers, activity, reading records,
 notices, private conversations, file-request records and matching explicit email allow-list entries,
 and cancels related queued work. It clears their email and name, invalidates their data exports and
-affected CSV/archive exports, and queues fresh archives for frozen rooms. Other investors' sessions,
+affected CSV/archive exports, deletes the stamped PDF copies made for them, and queues fresh archives for frozen rooms. Other investors' sessions,
 messages and files remain intact. Pending uploads and stale background export results cannot attach
 themselves after the transaction finishes; byte cleanup is retried as a durable job.
 

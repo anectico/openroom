@@ -97,7 +97,7 @@ openroom upload ./documents --room-id ROOM_ID --dry-run
 | Prepare a room with an agent                      | [First-room runbook](docs/agents/first-room.md) · [Agent skill](skills/openroom/SKILL.md) · [Agent index](llms.txt)                        |
 | Work on the codebase                              | [Stack](docs/contributing/stack.md) · [Operation architecture](docs/contributing/operations.md) · [UI design](docs/contributing/design.md) |
 
-Reading time measures foreground viewing. Watermarks and browser protections discourage casual copying. An investor can still capture a screen or photograph it.
+Reading time measures foreground viewing. Watermarks and browser protections discourage casual copying; PDFs are stamped with the investor's email on every page, including downloads. An investor can still capture a screen or photograph it.
 
 ## Contributing
 

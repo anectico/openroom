@@ -3,6 +3,7 @@ import { database } from './db/index.ts';
 import { enqueue } from './jobs.ts';
 import { releaseObject } from './rooms.ts';
 import { abortUnfinishedUpload, deleteStoredKey } from './storage.ts';
+import { forgetStampedCopies } from './viewer/stamp.ts';
 
 const sqlite = () => database().sqlite;
 
@@ -176,6 +177,7 @@ export function eraseViewer(viewerId: string, userId: string) {
 				if (frozen) startArchive(room.room_id, userId);
 			}
 			if (keys.size) enqueue('privacy.cleanup', { keys: [...keys] });
+			forgetStampedCopies(sessionIds);
 			return true;
 		})
 		.immediate();

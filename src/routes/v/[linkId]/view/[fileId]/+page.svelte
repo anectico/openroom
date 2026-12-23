@@ -29,6 +29,14 @@
 	let question = $state('');
 	let sending = $state(false);
 	let askState = $state<{ ok: boolean; text: string } | null>(null);
+	let stamped = $state(false);
+	$effect(() => {
+		const current = data.stamped;
+		stamped = false;
+		void current.then((value) => {
+			if (current === data.stamped) stamped = value;
+		});
+	});
 	let downloadState = $state<'stale' | 'session' | 'failed' | 'busy' | null>(null);
 	const downloadText = { stale: 'A new version of this document is available.', session: 'Your session ended. Open your invitation link again.', failed: 'The download could not start. Check your connection and try again.', busy: 'Too many downloads. Wait a minute and try again.' };
 	const prevHref = $derived(data.prev ? documentHref(data.linkId, data.prev.id, page.url.searchParams, data.guide) : null);
@@ -164,7 +172,7 @@
 					readingScope={data.preview ? undefined : data.readingScope}
 					fileId={data.file.id}
 					version={data.file.version ?? 1}
-					watermark={data.watermark}
+					watermark={stamped ? null : data.watermark}
 					downloadHref={data.canDownload ? `${src}&download=1` : null}
 					onreload={reload}
 					onpage={(p) => {

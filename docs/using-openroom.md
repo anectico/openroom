@@ -167,7 +167,11 @@ the reader says why: a connection problem offers **Try again**, an ended session
 invitation link, a new version offers **Reload**, and other failures offer **Download** when allowed.
 Download checks the version first and offers **Reload** when it changed.
 
-Its watermark shows the investor identity and scales with the page. With screenshot protection, the
+Its watermark shows the investor identity and scales with the page. PDFs carry it inside the file:
+every page an investor views, downloads or gets in a ZIP is stamped with their email, IP address and the
+time their visit began. PDFs over 50 MB and password-protected PDFs show the watermark on screen but
+download unstamped. Stamping breaks a digital signature inside a PDF, so turn the watermark off on links
+that share signed originals. With screenshot protection, the
 document is hidden as soon as the tab is hidden, or after 1.5 seconds without window focus, with a
 message to return to the window. Screenshot protection is best effort; a browser cannot prevent
 someone photographing a screen. Downloads obey the link's current mode: no downloads, individual

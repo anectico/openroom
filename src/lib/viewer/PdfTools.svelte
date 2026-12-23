@@ -7,7 +7,7 @@
  import { Input } from '#lib/components/ui/input/index.js';
  import { cn } from '#lib/utils.js';
  import PdfThumbnail from './PdfThumbnail.svelte';
- import { normalizePdfText, searchExcerpt, textParts } from './pdf-text.ts';
+ import { documentText, normalizePdfText, searchExcerpt, textParts } from './pdf-text.ts';
 
  let { doc, mode, current, watermark = null, obscured = false, protection = false, open = $bindable(false), onpage, onquery, onstate, onreturnfocus }: { doc: PDFDocumentProxy; mode: 'search' | 'pages'; current: number; watermark?: string | null; obscured?: boolean; protection?: boolean; open?: boolean; onpage: (page: number) => void; onquery: (query: string) => void; onreturnfocus: () => void; onstate: (state: { count: number; active: number; busy: boolean }) => void } = $props();
  let query = $state(''), term = $state(''), busy = $state(false), scanned = $state(0);
@@ -60,7 +60,7 @@
    for (let number = 1; number <= doc.numPages; number++) {
     let text = cache.get(number);
     if (text === undefined) {
-     const page = await doc.getPage(number), content = await page.getTextContent();
+     const page = await doc.getPage(number), content = await documentText(page);
      text = content.items.map((item) => 'str' in item ? item.str : '').join(' ').replace(/\s+/g, ' ');
      if (run !== generation) return;
      cache.set(number, text); const oldest = cache.keys().next().value;

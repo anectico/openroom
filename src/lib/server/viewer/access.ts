@@ -28,6 +28,7 @@ export type SessionRow = {
 	preview_by: string | null;
 	verified: number;
 	nda_version_id: string | null;
+	ip: string | null;
 	fields_json: string | null;
 	last_seen_at: number;
 	created_at: number;
