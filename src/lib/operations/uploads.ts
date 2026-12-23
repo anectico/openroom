@@ -277,7 +277,10 @@ export const finishUpload = defineOperation({
 					);
 			})
 			.immediate();
-		if (kind === 'pdf') enqueue('files.pages', { versionId });
+		if (kind === 'pdf') {
+			enqueue('files.pages', { versionId });
+			enqueue('documents.index');
+		}
 		if (u.location === 'disk' && writeLocation() === 's3') queueStorageMove();
 		return { file: presentFile(fileId), version, sha256: u.sha256, size: u.received_size };
 	},

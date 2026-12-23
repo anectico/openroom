@@ -5,6 +5,7 @@
 	import { toast } from 'svelte-sonner';
 	import ChoiceSelect from '#lib/admin/ChoiceSelect.svelte';
 	import DangerAction from '#lib/admin/DangerAction.svelte';
+	import DocumentTextResults from '#lib/admin/DocumentTextResults.svelte';
 	import FileIcon from '#lib/admin/FileIcon.svelte';
 	import { act, attempt, formatBytes, formatDate, op } from '#lib/admin/op.ts';
 	import PinnedDocuments from '#lib/admin/PinnedDocuments.svelte';
@@ -438,7 +439,7 @@
 				</div>
 			</header>
 			{#if room.tree.length || search}
-				<div class="relative mt-4 mb-3 max-w-sm"><Search class="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" /><Input type="search" aria-label="Search documents" placeholder="Search documents…" class="pl-9" bind:value={search} /></div>
+				<div class="relative mt-4 mb-3 max-w-sm"><Search class="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" /><Input type="search" aria-label="Search documents" placeholder="Search titles and text…" class="pl-9" bind:value={search} /></div>
 			{/if}
 			{#if canEdit && selected.size}
 				<section class="sticky top-2 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2 shadow-sm" aria-label="Selected documents">
@@ -454,7 +455,7 @@
 			{#if visibleNodes.length === 0}
 				<div class="flex min-h-48 flex-col items-center justify-center gap-4 px-2 py-8 text-center">
 					{#if search}
-						<p>No matching documents</p>
+						<p>No matching titles</p>
 						<Button variant="outline" size="sm" onclick={() => (search = '')}>Clear search</Button>
 					{:else if canEdit}
 						<Upload class="size-8 text-muted-foreground" strokeWidth={1.5} />
@@ -540,6 +541,7 @@
 					</Table.Body>
 				</Table.Root>
 			{/if}
+			<DocumentTextResults roomId={room.id} query={search} />
 		</section>
 		{#if showSetup}
 			<aside aria-labelledby="room-setup-heading" class="rounded-xl border bg-card p-4 sm:p-5">

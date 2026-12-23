@@ -9,21 +9,19 @@ import {
 	utimesSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { Worker } from 'node:worker_threads';
 import { database } from '../db/index.ts';
 import { requireDiskSpace } from '../disk-space.ts';
 import { newId } from '../ids.ts';
 import { dataDir } from '../paths.ts';
 import { sha256 } from '../secrets.ts';
 import { objectBytes } from '../storage.ts';
+import { runWorker } from '../worker.ts';
 import type { ViewerContext } from './access.ts';
 
 const root = resolve(dataDir, 'stamped');
-const workerFile = resolve('src/lib/server/stamp-worker.ts');
 const maxSourceBytes = 50 * 1024 ** 2;
 const maxCacheBytes = 2 * 1024 ** 3;
 const keepMs = 24 * 60 * 60_000;
-const timeoutMs = 60_000;
 
 export type StampSource = { object_key: string; size: number; kind: string; pages: number | null };
 
@@ -37,26 +35,6 @@ export function stampText(ctx: ViewerContext) {
 	return [ctx.preview ? 'Preview' : ctx.email, ctx.session.ip, `${opened} UTC`].filter(Boolean).join(' · ');
 }
 
-function runWorker(data: { bytes: Uint8Array; text: string; pages: number | null; path: string }) {
-	return new Promise<void>((done, fail) => {
-		const worker = new Worker(workerFile, {
-			workerData: data,
-			env: {},
-			resourceLimits: { maxOldGenerationSizeMb: 512 },
-		});
-		const timer = setTimeout(() => {
-			fail(new Error('Stamping took too long.'));
-			void worker.terminate();
-		}, timeoutMs);
-		worker.once('message', () => done());
-		worker.once('error', fail);
-		worker.once('exit', () => {
-			clearTimeout(timer);
-			fail(new Error('Stamping stopped early.'));
-		});
-	});
-}
-
 async function build(source: StampSource, text: string, sessionId: string, path: string) {
 	const temporary = `${path}.${newId('tmp')}.part`;
 	try {
@@ -64,7 +42,7 @@ async function build(source: StampSource, text: string, sessionId: string, path:
 		const bytes = await objectBytes(source.object_key);
 		mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
 		try {
-			await runWorker({ bytes, text, pages: source.pages, path: temporary });
+			await runWorker('stamp-worker.ts', { bytes, text, pages: source.pages, path: temporary }, 60_000);
 		} catch (error) {
 			unusable.add(source.object_key);
 			console.warn(

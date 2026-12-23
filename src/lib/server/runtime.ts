@@ -2,6 +2,7 @@ import { applyRetention, runCapEmail, runNoticeEmail } from './activity.ts';
 import { runArchive } from './archive.ts';
 import { closeDatabase, database } from './db/index.ts';
 import { migrate } from './db/migrate.ts';
+import { indexDocuments } from './document-search.ts';
 import { runEmailJob } from './email.ts';
 import { cleanupErasedFiles } from './erasure.ts';
 import { cleanupExports, runZipExport } from './exports.ts';
@@ -49,6 +50,7 @@ function defineCoreJobs() {
 		defineJob(kind, (payload) => runEmailJob(payload, kind));
 	defineJob('privacy.cleanup', cleanupErasedFiles);
 	defineJob('files.pages', runPageCount);
+	defineJob('documents.index', () => indexDocuments(), { everyMs: 60 * 60_000 });
 	defineJob('storage.transfer', runStorageTransfer);
 	defineJob('storage.resume', resumeTransfer, { everyMs: 60 * 60_000 });
 	defineJob('storage.to_s3', moveDiskObjects);

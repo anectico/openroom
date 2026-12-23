@@ -127,6 +127,20 @@
       "when": 1797985905422,
       "tag": "0017_two_factor",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797986814366,
+      "tag": "0018_document_pages",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797986815009,
+      "tag": "0019_document_text",
+      "breakpoints": true
     }
   ]
 }

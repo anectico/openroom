@@ -80,6 +80,18 @@ Stored objects are reference counted in `objects`. Deleting a file, folder or ro
 versions' objects (refcount 0 and `released_at`); the stored bytes stay until the clean-up after the
 retention window, so a restored database still finds its files. A frozen room refuses every change.
 
+## Search inside documents
+
+The `documents.index` job (`src/lib/server/document-search.ts`, heavy lane) runs after each PDF upload
+and every hour, 20 documents at a time, so an updated install reads its older documents by itself. A
+worker thread extracts each page's text with pdf.js, up to 100 MB of PDF and 5 million characters, and
+`document_pages` keeps it per stored object, so duplicated rooms share it. `document_text` is an SQLite
+FTS5 index over that table, kept in step by triggers. `objects.text_indexed_at` marks an object as read,
+even when it held no text or could not be parsed; a storage failure leaves it unmarked for the next run.
+`search_documents` returns only current versions of files that still exist. The text of a deleted file
+stays in the database until its object is removed at the end of the retention window, like the bytes.
+User input is reduced to quoted words before it reaches FTS5, so it cannot use query syntax.
+
 ## Uploads
 
 1. `create_upload` checks the role, the target room, the size limit (5 GB by default, setting

@@ -77,6 +77,7 @@ import {
 	setRoomRetention,
 	updateRoom,
 } from './rooms.ts';
+import { searchDocumentsOperation } from './search.ts';
 import {
 	getEmailSettings,
 	getGeneralSettings,
@@ -122,6 +123,7 @@ export const operations: Operation[] = [
 	deleteFolder,
 	updateFile,
 	deleteFile,
+	searchDocumentsOperation,
 	listFileVersions,
 	setCurrentVersion,
 	createUpload,

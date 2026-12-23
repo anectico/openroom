@@ -25,7 +25,8 @@ company overview room and a diligence room, but use the owner's names and scope.
    the exact `size` if the source omits Content-Length. Do not use a URL containing credentials.
 6. Use `get_room` and `list_file_versions` to check titles, hierarchy and the current version.
    `update_file` and `update_folder` change names, parents and ordering. `set_current_version`
-   restores an earlier version without deleting it. Export an index with `export_room_index`.
+   restores an earlier version without deleting it. `search_documents` finds words inside PDFs, in one
+   room or all; while `waiting` is above 0, some documents have not been read yet. Export an index with `export_room_index`.
 
 ## Set protection and share
 

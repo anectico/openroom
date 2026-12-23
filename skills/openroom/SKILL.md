@@ -29,6 +29,8 @@ Never expose API keys, member passwords or `OPENROOM_SECRET_KEY` in chat or comm
   inherit it. To duplicate a link, `create_link` with its audience, group and overrides; never copy
   a password. For one investor, `get_viewer_access` shows how each link admits them and
   `remove_viewer_from_link` (with confirmation) takes them off one link and ends their sessions there. Use `update_email_settings` for Resend, Cloudflare or SMTP and `test_email` to check delivery.
+- Find words inside PDFs with `search_documents` (`query`, optional `roomId`): it returns the document,
+  page and an excerpt. `waiting` above 0 means some documents have not been read yet.
 - Find what is waiting: `get_attention` (optional `roomId`) lists questions where the investor wrote
   last, file requests overdue or with uploads to review, and active links unopened after two days.
   `get_room_activity.notOpened` lists allow-listed emails that never entered (empty for observers).
