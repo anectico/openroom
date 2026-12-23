@@ -405,95 +405,95 @@
 	],
 	"screenshots": [
 		{
-			"file": "screens/final-account-offline.png",
+			"file": "screens/final-account-offline.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-controls-reset-rate-limit.png",
+			"file": "screens/final-controls-reset-rate-limit.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-freeze-pending.png",
+			"file": "screens/final-freeze-pending.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-invite-offline.png",
+			"file": "screens/final-invite-offline.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-link-saving.png",
+			"file": "screens/final-link-saving.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-login-offline.png",
+			"file": "screens/final-login-offline.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-nda-entry-updated.png",
+			"file": "screens/final-nda-entry-updated.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-nda-unchanged.png",
+			"file": "screens/final-nda-unchanged.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-nda-updated.png",
+			"file": "screens/final-nda-updated.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-observer-settings.png",
+			"file": "screens/final-observer-settings.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-password-changed.png",
+			"file": "screens/final-password-changed.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-pdf-resumed-desktop.png",
+			"file": "screens/final-pdf-resumed-desktop.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-pdf-resumed-phone.png",
+			"file": "screens/final-pdf-resumed-phone.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-pdf-return-focus.png",
+			"file": "screens/final-pdf-return-focus.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-question-long-draft.png",
+			"file": "screens/final-question-long-draft.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-question-sent.png",
+			"file": "screens/final-question-sent.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-room-desktop.png",
+			"file": "screens/final-room-desktop.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-room-phone.png",
+			"file": "screens/final-room-phone.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-video-desktop.png",
+			"file": "screens/final-video-desktop.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-video-phone.png",
+			"file": "screens/final-video-phone.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/final-video-small.png",
+			"file": "screens/final-video-small.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/after-more-question-access-change.png",
+			"file": "screens/after-more-question-access-change.webp",
 			"visionReviewed": true
 		},
 		{
-			"file": "screens/after-question-context.png",
+			"file": "screens/after-question-context.webp",
 			"visionReviewed": true
 		}
 	],

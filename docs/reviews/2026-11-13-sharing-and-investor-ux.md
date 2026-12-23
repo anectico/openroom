@@ -55,11 +55,11 @@ checks passed. Throwaway scripts were removed; no tests are added to the reposit
 
 These are unretouched browser captures from the disposable application.
 
-- [Sharing completion on a phone](ui-sharing-2026-11-13/sharing-phone.png)
-- [Optional email invitation on a phone](ui-sharing-2026-11-13/sharing-email-phone.png)
-- [Investor documents and request disclosure](ui-sharing-2026-11-13/investor-phone.png)
-- [PDF reader on a phone](ui-sharing-2026-11-13/reader-phone.png)
-- [Overview and current viewers](ui-sharing-2026-11-13/overview-desktop.png)
+- [Sharing completion on a phone](ui-sharing-2026-11-13/sharing-phone.webp)
+- [Optional email invitation on a phone](ui-sharing-2026-11-13/sharing-email-phone.webp)
+- [Investor documents and request disclosure](ui-sharing-2026-11-13/investor-phone.webp)
+- [PDF reader on a phone](ui-sharing-2026-11-13/reader-phone.webp)
+- [Overview and current viewers](ui-sharing-2026-11-13/overview-desktop.webp)
 
 PDF text accessibility/search, browsing-state persistence, bulk document actions, onboarding
 checklists and starter room structures remain separate follow-up work from the broader UX review.

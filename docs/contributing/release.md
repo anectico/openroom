@@ -9,8 +9,8 @@ launch instruction and credentials.
 
 Use Node 24, `npm ci` and `npm ci --prefix cli`. Run `npm run lint`,
 `node scripts/generate-cli.ts --check`, `bash -n` and ShellCheck on both deploy scripts. The generated
-CLI catalog is excluded from formatting; its exact generation is checked in CI. The repository has
-no committed test suite. Write real SQLite/disk/S3 throwaway checks outside the tree, run them and
+CLI catalog is excluded from formatting; its exact generation is checked in CI. Run
+`npm run build` and `npm test` for the access and data-safety suite. For the rest, write real SQLite/disk/S3 throwaway checks outside the tree, run them and
 delete them before committing. Do not mock OpenRoom's own modules.
 
 ```sh

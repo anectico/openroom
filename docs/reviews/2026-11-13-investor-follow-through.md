@@ -69,27 +69,27 @@ transitions so they show settled UI.
 
 ### Returning home and review progress
 
-![Returning home on a phone](ui-follow-through-2026-11-13/home-390.png)
+![Returning home on a phone](ui-follow-through-2026-11-13/home-390.webp)
 
-![Returning home on desktop](ui-follow-through-2026-11-13/home-1440.png)
+![Returning home on desktop](ui-follow-through-2026-11-13/home-1440.webp)
 
-![Completed review checklist](ui-follow-through-2026-11-13/checklist-complete-mobile.png)
+![Completed review checklist](ui-follow-through-2026-11-13/checklist-complete-mobile.webp)
 
 ### Reading and search
 
-![Two-row reader controls at 320 px](ui-follow-through-2026-11-13/reader-320.png)
+![Two-row reader controls at 320 px](ui-follow-through-2026-11-13/reader-320.webp)
 
-![Bounded thumbnail dialog at 320 px](ui-follow-through-2026-11-13/thumbnails-320.png)
+![Bounded thumbnail dialog at 320 px](ui-follow-through-2026-11-13/thumbnails-320.webp)
 
-![Persistent search navigator at 320 px](ui-follow-through-2026-11-13/search-navigator-320.png)
+![Persistent search navigator at 320 px](ui-follow-through-2026-11-13/search-navigator-320.webp)
 
-![Selected search result at 320 px](ui-follow-through-2026-11-13/search-selected-320.png)
+![Selected search result at 320 px](ui-follow-through-2026-11-13/search-selected-320.webp)
 
 ### Requests and conversations
 
-![Requests and history on a phone](ui-follow-through-2026-11-13/requests-390.png)
+![Requests and history on a phone](ui-follow-through-2026-11-13/requests-390.webp)
 
-![Recovered conversation draft](ui-follow-through-2026-11-13/conversation-390.png)
+![Recovered conversation draft](ui-follow-through-2026-11-13/conversation-390.webp)
 
 This was local validation, not a deployment or release runbook execution. Native-device testing,
 other browser engines and a full screen-reader audit were not performed. PDF search still depends

@@ -56,12 +56,12 @@ below are direct browser captures, including native element captures of the edit
 have not been retouched. The entry phone image intentionally demonstrates a dark accent, while the
 other investor images demonstrate the lighter gold accent with readable darker navigation.
 
-- [Appearance editor on desktop](ui-appearance-2026-11-13/appearance-desktop.png)
-- [Appearance editor on a phone](ui-appearance-2026-11-13/appearance-phone.png)
-- [Entry preview](ui-appearance-2026-11-13/entry-preview.png)
-- [Actual entry on a phone](ui-appearance-2026-11-13/entry-phone.png)
-- [Investor room on desktop](ui-appearance-2026-11-13/investor-desktop.png)
-- [Investor room on a phone](ui-appearance-2026-11-13/investor-phone.png)
+- [Appearance editor on desktop](ui-appearance-2026-11-13/appearance-desktop.webp)
+- [Appearance editor on a phone](ui-appearance-2026-11-13/appearance-phone.webp)
+- [Entry preview](ui-appearance-2026-11-13/entry-preview.webp)
+- [Actual entry on a phone](ui-appearance-2026-11-13/entry-phone.webp)
+- [Investor room on desktop](ui-appearance-2026-11-13/investor-desktop.webp)
+- [Investor room on a phone](ui-appearance-2026-11-13/investor-phone.webp)
 
 Previews use sample documents and the email-entry state. Password, verification, NDA and actual file
 permissions continue to follow sharing-link settings; use investor link preview for those. Per-link

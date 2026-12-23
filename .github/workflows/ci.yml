@@ -24,6 +24,8 @@ jobs:
       - run: npm run check
       - run: node scripts/check-no-comments.ts
       - run: node scripts/generate-cli.ts --check
+      - run: npm run build
+      - run: npm test
       - run: npm ci --prefix cli
       - run: npm run cli:pack
       - name: Secret scan

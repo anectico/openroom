@@ -29,102 +29,102 @@
 	],
 	"screenshots": [
 		{
-			"file": "screens/before.png",
+			"file": "screens/before.webp",
 			"kind": "previous README capture",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/complete-desktop.png",
+			"file": "screens/complete-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/folder-desktop.png",
+			"file": "screens/folder-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/initial-desktop.png",
+			"file": "screens/initial-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/no-pins-desktop.png",
+			"file": "screens/no-pins-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/one-pin-desktop.png",
+			"file": "screens/one-pin-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/owner-preview-desktop.png",
+			"file": "screens/owner-preview-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/owner-preview-phone.png",
+			"file": "screens/owner-preview-phone.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/partial-320.png",
+			"file": "screens/partial-320.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/partial-390.png",
+			"file": "screens/partial-390.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/partial-768.png",
+			"file": "screens/partial-768.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/partial-desktop.png",
+			"file": "screens/partial-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/questions-phone.png",
+			"file": "screens/questions-phone.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/readme-desktop.png",
+			"file": "screens/readme-desktop.webp",
 			"kind": "local README rendering",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/readme-phone.png",
+			"file": "screens/readme-phone.webp",
 			"kind": "local README rendering",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/requests-phone.png",
+			"file": "screens/requests-phone.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/search-desktop.png",
+			"file": "screens/search-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/six-pins-desktop.png",
+			"file": "screens/six-pins-desktop.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/six-pins-phone.png",
+			"file": "screens/six-pins-phone.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		},
 		{
-			"file": "screens/zip-ready.png",
+			"file": "screens/zip-ready.webp",
 			"kind": "real application screenshot",
 			"visuallyInspected": true
 		}

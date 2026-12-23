@@ -64,7 +64,10 @@ const nodes = markdownSchema.spec.nodes.update('image', {
 export const schema = new Schema({ nodes, marks });
 const parser = new MarkdownParser(schema, tokenizer, {
 	...defaultMarkdownParser.tokens,
-	welcome_color: { mark: 'color', getAttrs: (token) => ({ value: token.attrGet('style')?.slice(6) }) },
+	welcome_color: {
+		mark: 'color',
+		getAttrs: (token) => ({ value: String(token.attrGet('style') ?? '').slice(6) }),
+	},
 });
 
 export const serializer = new MarkdownSerializer(

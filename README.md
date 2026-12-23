@@ -101,16 +101,17 @@ Reading time measures foreground viewing. Watermarks and browser protections dis
 
 ## Contributing
 
-Bug reports, documentation improvements and focused pull requests are welcome. Include reproduction steps, expected behavior and your environment. Remove credentials and investor data from screenshots and logs. Discuss substantial changes in an issue first.
+Bug reports, documentation improvements and focused pull requests are welcome. Include reproduction steps, expected behavior and your environment. Remove credentials and investor data from screenshots and logs. Discuss substantial changes in an issue first. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
-Keep member actions in the shared operation registry and update affected guides and agent runbooks. Keep code explanations in Markdown. Use temporary checks against a real app, SQLite database and files, then remove them before committing. Access, rendering and recovery changes have additional checks in the [release guide](docs/contributing/release.md).
+Keep member actions in the shared operation registry and update affected guides and agent runbooks. Keep code explanations in Markdown. The suite in `tests/` covers access and data safety against the real app; use temporary checks for anything else and remove them before committing. Access, rendering and recovery changes have additional checks in the [release guide](docs/contributing/release.md).
 
 ```sh
 npm run lint
 npm run build
+npm test
 node scripts/generate-cli.ts --check
 ```
 
 ## License
 
-OpenRoom by [Anectico](https://anectico.com) is licensed under the [GNU Affero General Public License v3.0](LICENSE) (**AGPL-3.0**). If you run a modified version as a network service, you must offer its users the source of your changes.
+OpenRoom by [Anectico](https://anectico.com) is licensed under the [GNU Affero General Public License v3.0](LICENSE) (**AGPL-3.0**). If you run a modified version as a network service, you must offer its users the source of your changes; set `SOURCE_URL` to point the "Source code" link at them.

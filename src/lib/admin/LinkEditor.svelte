@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { parseDate, today } from '@internationalized/date';
-	import { ArrowRight, ArrowUpRight, ChevronDown, Copy, Eye, Mail } from '@lucide/svelte';
+	import { ArrowRight, ArrowUpRight, ChevronDown, Copy, Eye, Mail, Plus, Trash2 } from '@lucide/svelte';
 	import { tick, untrack } from 'svelte';
 	import ChoiceSelect from '#lib/admin/ChoiceSelect.svelte';
  import * as Alert from '#lib/components/ui/alert/index.js';
@@ -67,13 +67,15 @@ import { beforeNavigate, invalidateAll } from '$app/navigation';
 	let choices = $state<Record<string, Choice>>({});
 	let downloads = $state<'room' | LinkSettings['downloads']>('room');
 	let groupId = $state('');
+	let ownQuestions = $state(false);
+	let questions = $state<LinkSettings['customFields']>([]);
 	let busy = $state(false);
 	let error = $state('');
  let created = $state<Link | null>(null);
  let discardOpen = $state(false);
  let discardConfirmed = false;
  let initialDraft = $state('');
- const draft = $derived(JSON.stringify({ label, welcome, isOpen, allow, blocks, password, removePassword, expires, choices, downloads, groupId }));
+ const draft = $derived(JSON.stringify({ label, welcome, isOpen, allow, blocks, password, removePassword, expires, choices, downloads, groupId, ownQuestions, questions }));
  const dirty = $derived(!created && draft !== initialDraft);
  function requestOpen(value: boolean) {
   if (!value && (busy || sendingInvite)) return;
@@ -154,8 +156,10 @@ import { beforeNavigate, invalidateAll } from '$app/navigation';
 			choices = next;
 			downloads = source?.overridden.includes('downloads') ? source.settings.downloads : 'room';
 			groupId = source?.groupId ?? '';
+			ownQuestions = source?.overridden.includes('customFields') ?? false;
+			questions = source && ownQuestions ? source.settings.customFields.map((field) => ({ ...field })) : [];
 			error = '';
- initialDraft = JSON.stringify({ label, welcome, isOpen, allow, blocks, password, removePassword, expires, choices, downloads, groupId });
+ initialDraft = JSON.stringify({ label, welcome, isOpen, allow, blocks, password, removePassword, expires, choices, downloads, groupId, ownQuestions, questions });
  discardOpen = false;
 		});
 	});
@@ -173,6 +177,18 @@ import { beforeNavigate, invalidateAll } from '$app/navigation';
 	const effective = (key: (typeof toggles)[number]['key']) =>
 		choices[key] === 'room' ? defaults[key] : choices[key] === 'on';
 
+	function chooseQuestions(value: string) {
+		ownQuestions = value === 'own';
+		if (ownQuestions && !questions.length) questions = defaults.customFields.map((field) => ({ ...field }));
+	}
+
+	async function addQuestion() {
+		if (questions.length >= 5) return;
+		questions.push({ label: '', required: true });
+		await tick();
+		document.getElementById(`link-question-${questions.length}`)?.focus();
+	}
+
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
 		if (busy || welcome.length > 4000) return;
@@ -187,6 +203,8 @@ import { beforeNavigate, invalidateAll } from '$app/navigation';
 		}
 		if (downloads === 'room') resetSettings.push('downloads');
 		else settings.downloads = downloads;
+		if (ownQuestions) settings.customFields = $state.snapshot(questions);
+		else resetSettings.push('customFields');
 		const body: Record<string, unknown> = { welcomeMarkdown: welcome.trim() || null, label, open: isOpen, blocks: lines(blocks), settings, groupId: groupId || null };
 		if (!isOpen) body.allow = lines(allow);
 		if (!link || expires !== initialExpires)
@@ -303,6 +321,27 @@ import { beforeNavigate, invalidateAll } from '$app/navigation';
 								options={[{ value: 'room', label: `Room default (${downloadLabels[defaults.downloads]})` }, { value: 'none', label: downloadLabels.none }, { value: 'per_file', label: downloadLabels.per_file }, { value: 'zip', label: downloadLabels.zip }]}
 							/></Field.Field>
 							<p class="text-xs leading-relaxed text-muted-foreground">Download-only documents stay downloadable even with “No downloads”. Choose a group above to hide them.</p>
+						</div>
+					</details>
+					<details class="group rounded-xl border">
+						<summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5"><span><span class="block text-sm font-medium">Questions before viewing</span><span class="mt-1 block text-xs text-muted-foreground">{ownQuestions ? questions.length ? `${questions.length} for this link` : 'None for this link' : `Room default (${defaults.customFields.length || 'none'})`}</span></span><ChevronDown class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></summary>
+						<div class="flex flex-col gap-4 border-t px-4 py-4">
+							<ChoiceSelect id="choice-questions" label="Questions before viewing" class="min-h-11 w-full" bind:value={() => ownQuestions ? 'own' : 'room', chooseQuestions}
+								options={[{ value: 'room', label: 'Use the room’s questions' }, { value: 'own', label: 'Choose questions for this link' }]} />
+							{#if ownQuestions}
+								{#each questions as field, i (i)}
+									<div class="grid gap-2 rounded-lg border bg-muted/20 p-3">
+										<Field.Label for={`link-question-${i + 1}`}>Question {i + 1}</Field.Label>
+										<Input id={`link-question-${i + 1}`} placeholder="e.g. Which fund do you represent?" required pattern={'.*\\S.*'} maxlength={60} bind:value={field.label} />
+										<div class="flex items-center justify-between gap-3">
+											<label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" class="size-4 accent-primary" bind:checked={field.required} />Required</label>
+											<Button type="button" size="sm" variant="ghost" aria-label={`Remove question ${i + 1}`} onclick={() => questions.splice(i, 1)}><Trash2 />Remove</Button>
+										</div>
+									</div>
+								{/each}
+								{#if !questions.length}<p class="text-xs text-muted-foreground">Investors using this link are not asked any questions.</p>{/if}
+								<Button type="button" variant="outline" class="min-h-11 self-start" disabled={questions.length >= 5} onclick={addQuestion}><Plus data-icon="inline-start" />Add a question</Button>
+							{/if}
 						</div>
 					</details>
 					<details class="group rounded-xl border"><summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 text-sm font-medium">Password, expiry & blocked emails<ChevronDown class="size-4 text-muted-foreground transition-transform group-open:rotate-180" /></summary><div class="flex flex-col gap-5 border-t px-4 py-4"><Field.Group class="gap-5"><Field.Field><Field.Label for="link-password">{link?.hasPassword ? 'New password' : 'Password (optional)'}</Field.Label><Input id="link-password" type="password" autocomplete="new-password" minlength={8} bind:value={password} />{#if !link && template?.hasPassword}<Field.Description>The original link’s password is not copied. Set a new one if this link needs it.</Field.Description>{/if}{#if link?.hasPassword}<label class="flex items-center gap-2 text-xs"><input type="checkbox" bind:checked={removePassword} disabled={!!password} />Remove the existing password</label>{/if}</Field.Field><Field.Field><Field.Label for="link-expires">Expiry date (optional)</Field.Label><Input id="link-expires" class="min-w-0" type="date" min={today(timeZone).toString()} aria-describedby="link-expires-zone" bind:value={expires} /><Field.Description id="link-expires-zone">The link stops working at the end of this day in {timeZone}, the workspace time zone.</Field.Description></Field.Field><Field.Field><Field.Label for="link-blocks">Blocked emails or domains</Field.Label><Textarea id="link-blocks" rows={2} placeholder="restricted@fund.com" bind:value={blocks} /><Field.Description>Blocks always take priority over allowed emails.</Field.Description></Field.Field></Field.Group></div></details>

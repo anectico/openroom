@@ -21,6 +21,8 @@ jobs:
       - run: npm run check
       - run: node scripts/check-no-comments.ts
       - run: node scripts/generate-cli.ts --check
+      - run: npm run build
+      - run: npm test
       - run: npm ci --prefix cli
       - run: node -e 'if (JSON.parse(require("fs").readFileSync("cli/package.json")).version !== process.env.GITHUB_REF_NAME.replace(/^v/, "")) process.exit(1)'
 

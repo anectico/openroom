@@ -91,13 +91,15 @@ Email and domain entries accept addresses, not URL paths, queries, fragments or 
 syntax. Internationalized domains are normalized to ASCII. A verification code is bound to the
 gate's current email; changing that email invalidates an in-flight verification for the old one.
 
-Custom fields are set in the room's link defaults; a per-link override exists in the API
-(`settings.customFields`) but not yet in the link editor.
+Custom fields are set in the room's link defaults. A link can replace them with its own list, or with
+none, under **Questions before viewing** in the link editor (`settings.customFields` in the API).
 
 ## Files
 
 `/v/<link id>/files/<file id>` streams the current version with Range support, `nosniff` and
-`Content-Security-Policy: sandbox`, only when the file is visible to the link. Download rules are in
+`Content-Security-Policy: sandbox`, only when the file is visible to the link. The first successful read in a session records `file_open`
+(`trackSourceRead`), so a request made outside the reader is still in the activity. The room's welcome
+video is left out, because browsers fetch part of it as soon as the page loads. Download rules are in
 [viewer.md](viewer.md).
 
 ## Preview

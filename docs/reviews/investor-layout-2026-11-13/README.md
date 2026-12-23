@@ -18,7 +18,7 @@ Fresh captures cover 320, 390, 768, 1280 and 1440 px widths. Every retained imag
 
 The fictional Aster Robotics room contains 12 PDFs, a personal welcome, a team reply and a file request. The README shows one document explicitly marked reviewed through the real UI, with Show reviewed expanded. Its image is a complete 1280 px-wide page capture, avoiding a cut-off document row. No customer data or credentials are retained.
 
-The original capture is [before.png](screens/before.png). Compare [initial desktop](screens/initial-desktop.png), [partial desktop](screens/partial-desktop.png), [phone](screens/partial-390.png) and the [new README image](../../images/investor-room.png). All checks and image paths are listed in [verification.json](verification.json).
+The original capture is [before.webp](screens/before.webp). Compare [initial desktop](screens/initial-desktop.webp), [partial desktop](screens/partial-desktop.webp), [phone](screens/partial-390.webp) and the [new README image](../../images/investor-room.png). All checks and image paths are listed in [verification.json](verification.json).
 
 ## Scope
 

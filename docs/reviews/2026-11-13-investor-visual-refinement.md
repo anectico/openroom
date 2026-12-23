@@ -68,14 +68,14 @@ server and data were removed after preserving non-sensitive evidence.
 See the [screenshot manifest](ui-visual-refinement-2026-11-13/screenshots.md) for the full gallery and
 [validation summary](ui-visual-refinement-2026-11-13/validation.json) for check counts and outcomes.
 
-![Tablet home](ui-visual-refinement-2026-11-13/home-768.png)
+![Tablet home](ui-visual-refinement-2026-11-13/home-768.webp)
 
-![Version explanation at 320 px](ui-visual-refinement-2026-11-13/home-new-version-320.png)
+![Version explanation at 320 px](ui-visual-refinement-2026-11-13/home-new-version-320.webp)
 
-![PDF current thumbnail at 320 px](ui-visual-refinement-2026-11-13/thumbnails-320.png)
+![PDF current thumbnail at 320 px](ui-visual-refinement-2026-11-13/thumbnails-320.webp)
 
-![PDF completion at 320 px](ui-visual-refinement-2026-11-13/pdf-completion-reviewed-320.png)
+![PDF completion at 320 px](ui-visual-refinement-2026-11-13/pdf-completion-reviewed-320.webp)
 
-![Request history](ui-visual-refinement-2026-11-13/request-history-390.png)
+![Request history](ui-visual-refinement-2026-11-13/request-history-390.webp)
 
-![Conversation unread boundary](ui-visual-refinement-2026-11-13/conversation-unread-390.png)
+![Conversation unread boundary](ui-visual-refinement-2026-11-13/conversation-unread-390.webp)

@@ -34,27 +34,27 @@ erasure, access checks and documented identity boundaries.
 
 ### Returning home
 
-![Returning investor home on mobile](ui-investor-audit-2026-11-13/returning-mobile.png)
+![Returning investor home on mobile](ui-investor-audit-2026-11-13/returning-mobile.webp)
 
-![Returning investor home on desktop](ui-investor-audit-2026-11-13/returning-desktop.png)
+![Returning investor home on desktop](ui-investor-audit-2026-11-13/returning-desktop.webp)
 
 ### Reader and search
 
-![Reader at 320 pixels](ui-investor-audit-2026-11-13/reader-320.png)
+![Reader at 320 pixels](ui-investor-audit-2026-11-13/reader-320.webp)
 
-![Mobile thumbnails](ui-investor-audit-2026-11-13/thumbnails-mobile.png)
+![Mobile thumbnails](ui-investor-audit-2026-11-13/thumbnails-mobile.webp)
 
-![PDF search results](ui-investor-audit-2026-11-13/search-mobile.png)
+![PDF search results](ui-investor-audit-2026-11-13/search-mobile.webp)
 
-![After selecting a PDF result](ui-investor-audit-2026-11-13/search-result-mobile.png)
+![After selecting a PDF result](ui-investor-audit-2026-11-13/search-result-mobile.webp)
 
 ### Conversation and requests
 
-![Investor conversation](ui-investor-audit-2026-11-13/conversation-mobile.png)
+![Investor conversation](ui-investor-audit-2026-11-13/conversation-mobile.webp)
 
-![Request awaiting upload](ui-investor-audit-2026-11-13/request-mobile.png)
+![Request awaiting upload](ui-investor-audit-2026-11-13/request-mobile.webp)
 
-![Closed request without submissions](ui-investor-audit-2026-11-13/closed-request-mobile.png)
+![Closed request without submissions](ui-investor-audit-2026-11-13/closed-request-mobile.webp)
 
 [Measured geometry and browser errors](ui-investor-audit-2026-11-13/measurements.json).
 
