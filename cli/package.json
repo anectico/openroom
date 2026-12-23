@@ -29,6 +29,6 @@
 		"prepack": "node bin/openroom.js --help > /dev/null"
 	},
 	"dependencies": {
-		"commander": "14.0.2"
+		"commander": "15.1.0"
 	}
 }
