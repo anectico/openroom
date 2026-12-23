@@ -103,11 +103,12 @@ Reading time measures foreground viewing. Watermarks and browser protections dis
 
 Bug reports, documentation improvements and focused pull requests are welcome. Include reproduction steps, expected behavior and your environment. Remove credentials and investor data from screenshots and logs. Discuss substantial changes in an issue first. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
-Keep member actions in the shared operation registry and update affected guides and agent runbooks. Keep code explanations in Markdown. Use temporary checks against a real app, SQLite database and files, then remove them before committing. Access, rendering and recovery changes have additional checks in the [release guide](docs/contributing/release.md).
+Keep member actions in the shared operation registry and update affected guides and agent runbooks. Keep code explanations in Markdown. The suite in `tests/` covers access and data safety against the real app; use temporary checks for anything else and remove them before committing. Access, rendering and recovery changes have additional checks in the [release guide](docs/contributing/release.md).
 
 ```sh
 npm run lint
 npm run build
+npm test
 node scripts/generate-cli.ts --check
 ```
 
