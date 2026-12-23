@@ -10,6 +10,7 @@ const laneKinds = {
 		'export.zip',
 		'export.archive',
 		'files.pages',
+		'documents.index',
 		'storage.to_s3',
 		'storage.transfer',
 		'objects.cleanup',

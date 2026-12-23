@@ -49,7 +49,21 @@ export const objects = sqliteTable('objects', {
 	refcount: integer('refcount').notNull().default(0),
 	releasedAt: integer('released_at'),
 	createdAt: integer('created_at').notNull(),
+	textIndexedAt: integer('text_indexed_at'),
 });
+
+export const documentPages = sqliteTable(
+	'document_pages',
+	{
+		id: integer('id').primaryKey(),
+		objectKey: text('object_key')
+			.notNull()
+			.references(() => objects.key, { onDelete: 'cascade' }),
+		page: integer('page').notNull(),
+		body: text('body').notNull(),
+	},
+	(t) => [uniqueIndex('document_pages_object').on(t.objectKey, t.page)],
+);
 
 export const rooms = sqliteTable('rooms', {
 	id: text('id').primaryKey(),

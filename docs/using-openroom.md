@@ -42,8 +42,11 @@ opens its action. The checklist disappears once the room has documents and an ac
 hides it sooner and is remembered in this browser.
 
 Use **Upload documents**, upload a folder from Document
-options, or drop files and folders into the document list. Open folders to browse them and use search to find a
-title anywhere in the room. Dropped folders retain their hierarchy and empty subfolders, including
+options, or drop files and folders into the document list. Open folders to browse them. Search finds titles
+anywhere in the room and, under **Inside documents**, the pages of your PDFs that contain every word you
+type; put a phrase in double quotes. A result opens the PDF at that page. New uploads take a moment to be
+read. Scanned PDFs need OCR first, and languages written without spaces between words match poorly. Only
+members have this search; investors do not see it. Dropped folders retain their hierarchy and empty subfolders, including
 when a folder contains more than 100 entries. Hidden files and folders are skipped. **Import from a URL** copies a
 direct public HTTPS file; private networks and redirects are refused.
 

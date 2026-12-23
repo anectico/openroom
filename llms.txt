@@ -44,6 +44,9 @@ video `fileId` (or null to remove) to play above Start here; it is not a pin, do
 review progress, is shown only to links that can access the file, and is returned as
 `get_room.welcomeVideoFileId`. See the first-room runbook and product guide.
 
+`search_documents` (GET /api/v1/search) finds words inside current PDF versions for members, by page with
+an excerpt. Investors have no search of their own.
+
 Investor continuity: Start here drives reader navigation; return links preserve folder/scroll.
 PDF resume is version-bound: the tab's saved page first, then the investor's last read page on the server.
 My questions supports general or permitted-document questions with Awaiting answer/Replied states.
