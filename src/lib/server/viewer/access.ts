@@ -228,8 +228,7 @@ export type ViewerContext = {
 };
 
 export type SessionCheck =
-	| { ok: true; ctx: ViewerContext }
-	| { ok: false; reason: 'no_session' | 'unavailable' };
+	{ ok: true; ctx: ViewerContext } | { ok: false; reason: 'no_session' | 'unavailable' };
 
 export function checkSession(linkId: string, token: string | undefined): SessionCheck {
 	if (!token) return { ok: false, reason: 'no_session' };

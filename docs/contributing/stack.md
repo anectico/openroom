@@ -25,6 +25,6 @@ Prefer a library to writing the same thing ourselves.
 | Logo re-encoding                       | sharp                                                                                                                                                         | yes    |
 | Markdown                               | markdown-it with HTML off, a restricted text-color rule for welcomes, and ProseMirror for visual welcome editing                                              | yes    |
 
-The independent CLI package uses Commander 14. Its checked-in command catalog is generated from
+The independent CLI package uses Commander 15. Its checked-in command catalog is generated from
 OpenAPI by `npm run cli:generate`; CI detects drift. Security overrides pin patched minimatch and
 esbuild versions used transitively by archiver and drizzle-kit.
