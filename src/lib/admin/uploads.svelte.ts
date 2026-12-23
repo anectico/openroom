@@ -2,8 +2,7 @@ import { invalidateAll } from '$app/navigation';
 import { op } from './op.ts';
 
 export type UploadTarget =
-	| { kind: 'file'; roomId: string; folderId: string | null }
-	| { kind: 'version'; fileId: string };
+	{ kind: 'file'; roomId: string; folderId: string | null } | { kind: 'version'; fileId: string };
 
 export type QueueItem = {
 	id: number;
