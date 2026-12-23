@@ -25,6 +25,10 @@ Prefer a library to writing the same thing ourselves.
 | Logo re-encoding                       | sharp                                                                                                                                                         | yes    |
 | Markdown                               | markdown-it with HTML off, a restricted text-color rule for welcomes, and ProseMirror for visual welcome editing                                              | yes    |
 
+Type checking uses TypeScript 7 through svelte-check, whose support for it is still experimental. The
+`contentMappers` entry in `tsconfig.json` lets it read `.svelte` files. SvelteKit route files are not
+typed implicitly in this mode, so annotate their exports with the types from `./$types`.
+
 The independent CLI package uses Commander 15. Its checked-in command catalog is generated from
 OpenAPI by `npm run cli:generate`; CI detects drift. Security overrides pin patched minimatch and
 esbuild versions used transitively by archiver and drizzle-kit.
