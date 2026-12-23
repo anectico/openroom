@@ -51,7 +51,7 @@ test('data survives a restart, and unsafe starts are refused', async () => {
 	await older.stop();
 });
 
-test('two-factor sign-in keeps working after the secret key is rotated', async () => {
+test('two-factor sign-in and connected apps keep working after the secret key is rotated', async () => {
 	const env = { ADDRESS_HEADER: 'x-forwarded-for' };
 	const password = 'a-long-test-password';
 	const first = await start(undefined, env);
@@ -60,6 +60,16 @@ test('two-factor sign-in keeps working after the secret key is rotated', async (
 	const setup = await owner.auth('two-factor/enable', { password });
 	const uri = setup.body.totpURI;
 	assert.equal((await owner.auth('two-factor/verify-totp', { code: authenticatorCode(uri) })).status, 200);
+	const connector = (await (
+		await fetch(`${first.origin}/api/auth/oauth2/register`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.0.0.1' },
+			body: JSON.stringify({
+				client_name: 'Assistant',
+				redirect_uris: ['https://assistant.example/callback'],
+			}),
+		})
+	).json()) as { client_id: string; client_secret: string };
 	await first.stop();
 
 	const rotated = await start(first, {
@@ -80,6 +90,20 @@ test('two-factor sign-in keeps working after the secret key is rotated', async (
 		assert.equal((await member.signIn('owner@example.test', password)).body.twoFactorRedirect, true);
 		assert.equal((await member.auth(path, { code })).status, 200);
 		assert.equal(await member.signedIn(), true);
+	}
+	for (const [secret, error] of [
+		[connector.client_secret, 'invalid_grant'],
+		['wrong', 'invalid_client'],
+	]) {
+		const reply = await fetch(`${settled.origin}/api/auth/oauth2/token`, {
+			method: 'POST',
+			headers: {
+				authorization: `Basic ${Buffer.from(`${connector.client_id}:${secret}`).toString('base64')}`,
+				'x-forwarded-for': '10.0.0.1',
+			},
+			body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: 'unknown' }),
+		});
+		assert.equal(((await reply.json()) as { error: string }).error, error);
 	}
 	await settled.stop();
 });

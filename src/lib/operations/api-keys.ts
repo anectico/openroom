@@ -54,6 +54,12 @@ export const createApiKey = defineOperation({
 	}),
 	audit: { target: (_i, o) => ({ type: 'api_key', id: o.id }) },
 	run: async (input, ctx) => {
+		if (ctx.actor.app)
+			throw new OpError(
+				403,
+				'forbidden',
+				'A connected app cannot create API keys. Create one in Settings → API keys.',
+			);
 		const created = await createApiKeyFor(ctx.actor.userId, input.name);
 		try {
 			authorize(ctx, 'observer');

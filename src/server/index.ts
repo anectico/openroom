@@ -51,6 +51,8 @@ function clientIp(req: http.IncomingMessage) {
 	return parts[parts.length - xffDepth] ?? fallback;
 }
 
+const tokenPaths = new Set(['/api/auth/oauth2/token', '/api/auth/oauth2/revoke']);
+
 function isUpload(req: http.IncomingMessage) {
 	return req.url?.startsWith('/upload/') ?? false;
 }
@@ -86,6 +88,8 @@ const server = http.createServer((req, res) => {
 		req.headers.host = origin.host;
 		req.headers['x-openroom-proto'] = origin.protocol.slice(0, -1);
 	}
+	if (origin && !req.headers.origin && tokenPaths.has(req.url?.split('?')[0] ?? ''))
+		req.headers.origin = origin.origin;
 	if (isUpload(req)) return handleUpload(req, res);
 	if (req.headers['transfer-encoding'] || Number(req.headers['content-length'] ?? 0) > 0) {
 		const limit = setTimeout(() => req.socket.destroy(), nonUploadLimitMs);

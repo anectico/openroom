@@ -15,6 +15,7 @@ const columns = [
 	{ table: 'links', key: 'id', column: 'token_enc' },
 	{ table: 'webhooks', key: 'id', column: 'secret_enc' },
 	{ table: 'webhooks', key: 'id', column: 'url_enc' },
+	{ table: 'oauth_client', key: 'id', column: 'client_secret' },
 ];
 
 const mismatch =

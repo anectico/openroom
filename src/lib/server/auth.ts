@@ -1,14 +1,28 @@
 import { apiKey } from '@better-auth/api-key';
+import { oauthProvider } from '@better-auth/oauth-provider';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { twoFactor } from 'better-auth/plugins/two-factor';
 import { writeAudit } from './audit.ts';
+import {
+	appName,
+	appScopes,
+	appTokenPrefix,
+	appTokenSeconds,
+	disconnectApps,
+	findAppRequest,
+	idleDays,
+	keepApprovedApp,
+	limitUnusedApps,
+	maxRegistrationBytes,
+	mcpResource,
+} from './connected-apps.ts';
 import { database, schema } from './db/index.ts';
 import { emailReady, sendEmail } from './email.ts';
 import { emailCopy } from './email-copy.ts';
 import { publicOrigin } from './origin.ts';
-import { authSecret } from './secrets.ts';
+import { authSecret, decrypt, encrypt, sha256 } from './secrets.ts';
 
 export const inviteDays = 7;
 export const apiKeyPrefix = 'or_';
@@ -41,6 +55,22 @@ export function forgetTrustedDevices(userId: string) {
 
 function auditMember(operation: string, userId: string) {
 	writeAudit({ userId, operation, targetType: 'member', targetId: userId });
+}
+
+function auditConnection(body: Record<string, unknown>, userId: string) {
+	const clientId = new URLSearchParams(String(body.oauth_query ?? '')).get('client_id') ?? '';
+	const connection = database()
+		.sqlite.prepare('SELECT id FROM oauth_consent WHERE client_id = ? AND user_id = ?')
+		.get(clientId, userId) as { id: string } | undefined;
+	if (!connection) return;
+	keepApprovedApp(clientId, userId);
+	writeAudit({
+		userId,
+		operation: 'connect_app',
+		targetType: 'app',
+		targetId: connection.id,
+		detail: { surface: 'admin', app: findAppRequest(clientId)?.name ?? appName(null) },
+	});
 }
 
 function recentResets(userId: string) {
@@ -95,6 +125,7 @@ function createAuth() {
 			},
 			onPasswordReset: async ({ user }) => {
 				forgetTrustedDevices(user.id);
+				disconnectApps(user.id);
 				auditMember(acceptInvite(user.id) ? 'accept_invite' : 'reset_password', user.id);
 			},
 		},
@@ -135,14 +166,25 @@ function createAuth() {
 			},
 		},
 		hooks: {
+			before: createAuthMiddleware(async (ctx) => {
+				if (ctx.path !== '/oauth2/register') return;
+				if (JSON.stringify(ctx.body ?? {}).length > maxRegistrationBytes)
+					throw new APIError('BAD_REQUEST', {
+						error: 'invalid_client_metadata',
+						error_description: 'The registration is too large.',
+					});
+				limitUnusedApps();
+			}),
 			after: createAuthMiddleware(async (ctx) => {
 				if (ctx.context.returned instanceof APIError) return;
 				const userId = (ctx.context.newSession ?? ctx.context.session)?.user.id;
 				if (!userId) return;
 				if (ctx.path === '/change-password') {
 					forgetTrustedDevices(userId);
+					disconnectApps(userId);
 					auditMember('change_password', userId);
 				}
+				if (ctx.path === '/oauth2/consent' && ctx.body?.accept === true) auditConnection(ctx.body, userId);
 				if (ctx.path === '/two-factor/generate-backup-codes') auditMember('create_backup_codes', userId);
 				if (ctx.path === '/two-factor/verify-backup-code') auditMember('use_backup_code', userId);
 			}),
@@ -160,6 +202,23 @@ function createAuth() {
 			'/api-key/list',
 			'/api-key/get',
 			'/api-key/delete-all-expired-api-keys',
+			'/oauth2/continue',
+			'/oauth2/userinfo',
+			'/oauth2/end-session',
+			'/oauth2/end-session/confirm',
+			'/oauth2/create-client',
+			'/oauth2/get-client',
+			'/oauth2/get-clients',
+			'/oauth2/public-client',
+			'/oauth2/public-client-prelogin',
+			'/oauth2/update-client',
+			'/oauth2/delete-client',
+			'/oauth2/client/rotate-secret',
+			'/oauth2/client/rotate-keys',
+			'/oauth2/get-consent',
+			'/oauth2/get-consents',
+			'/oauth2/update-consent',
+			'/oauth2/delete-consent',
 		],
 		rateLimit: { enabled: true, storage: 'memory' },
 		advanced: {
@@ -175,6 +234,27 @@ function createAuth() {
 				enableMetadata: true,
 			}),
 			twoFactor({ issuer: `OpenRoom (${new URL(origin).host})` }),
+			oauthProvider({
+				loginPage: '/admin/login',
+				consentPage: '/admin/connect',
+				scopes: appScopes,
+				grantTypes: ['authorization_code', 'refresh_token'],
+				resources: [mcpResource()],
+				clientRegistrationDefaultResources: [mcpResource()],
+				allowDynamicClientRegistration: true,
+				allowUnauthenticatedClientRegistration: true,
+				clientRegistrationDefaultApplicationType: 'infer',
+				accessTokenExpiresIn: appTokenSeconds,
+				refreshTokenExpiresIn: idleDays * 24 * 60 * 60,
+				refreshTokenReuseInterval: 30,
+				prefix: { opaqueAccessToken: appTokenPrefix },
+				disableJwtPlugin: true,
+				storeTokens: { hash: async (token) => sha256(token) },
+				storeClientSecret: {
+					encrypt: async (secret) => encrypt(secret),
+					decrypt: async (secret) => decrypt(secret),
+				},
+			}),
 		],
 	});
 }

@@ -56,6 +56,22 @@ Better Auth (`src/lib/server/auth.ts`) holds members, sessions, passwords and AP
   verification rows; changing or resetting the password, turning two-factor off or an owner's
   `reset_member_two_factor` deletes them. The code is asked for only at password sign-in; API keys do
   not use it.
+- Apps sign in to `/mcp` through Better Auth's `@better-auth/oauth-provider`: authorization code with
+  PKCE, open client registration and opaque tokens, with one scope (`openroom`) and one resource
+  (`<ORIGIN>/mcp`). `src/lib/server/connected-apps.ts` checks a token on each request against its
+  consent row, so deleting the consent (`disconnect_app`, a password change or reset, `clearTwoFactor`)
+  ends access at once; `execute()` checks it again before the operation runs. The routes for managing
+  clients and consents are disabled, because the operations do that.
+- Anyone can register an app, so its name is untrusted: the consent page shows where the code goes.
+  Registrations are limited to 10,000 bytes and 5 a minute per address; at most 1,000 unapproved apps
+  are kept, for 30 days. The daily `apps.cleanup` job removes expired tokens and dead connections.
+- Tokens are stored as SHA-256 hashes. App secrets are encrypted with `OPENROOM_SECRET_KEY` and
+  re-encrypted when it is rotated.
+- SvelteKit refuses form posts without an `Origin` header. Apps call the token and revoke routes from
+  their servers without one, so `src/server/index.ts` fills it in for those two paths only. They take
+  no cookies; a request with a foreign `Origin` is still refused.
+- The sign-in and consent pages use `Cross-Origin-Opener-Policy: unsafe-none` during a connection, so
+  an assistant that opens them in a popup can see it finish.
 - Rate limits read the client IP from `x-openroom-ip`, which our server sets on every request from
   `ADDRESS_HEADER`/`XFF_DEPTH` or the socket, overwriting anything the client sent.
 

@@ -6,9 +6,10 @@ description: Install and operate an OpenRoom investor data room through its MCP 
 
 # OpenRoom
 
-Use the installed server's Streamable HTTP `/mcp` with a bearer API key. Start with `get_me` and
+Use the installed server's Streamable HTTP `/mcp`, either signed in as a connected app or with a bearer API key. Start with `get_me` and
 `tools/list`; the operation schemas are the source of truth. REST is at `/api/v1` with its OpenAPI
 document at `/api/v1/openapi.json`. The generated CLI uses the same operations with hyphenated names. Set the server with `OPENROOM_URL`; the `--url` field after `create-webhook` or `upload-from-url` is the external destination.
+`list_connected_apps` and `disconnect_app` manage apps connected by sign-in; a connected app cannot create API keys or use REST.
 Never expose API keys, member passwords or `OPENROOM_SECRET_KEY` in chat or committed files.
 
 ## Choose the workflow

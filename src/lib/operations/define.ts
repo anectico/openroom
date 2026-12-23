@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ConnectedApp } from '../server/connected-apps.ts';
 import type { Role } from '../server/members.ts';
 
 export type Surface = 'admin' | 'rest' | 'mcp' | 'server';
@@ -7,6 +8,7 @@ export type Actor = {
 	userId: string;
 	role: Role;
 	apiKeyId: string | null;
+	app?: ConnectedApp;
 	surface: Surface;
 };
 

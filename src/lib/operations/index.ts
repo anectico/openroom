@@ -14,6 +14,7 @@ import { getAttention } from './attention.ts';
 import { listAuditLog } from './audit.ts';
 import { addBlocks, listBlocks, removeBlock } from './blocks.ts';
 import { getBranding, setLogo, updateBranding } from './branding.ts';
+import { disconnectApp, listConnectedApps } from './connected-apps.ts';
 import type { Operation } from './define.ts';
 import { exportRoomZip, getExport } from './exports.ts';
 import {
@@ -110,6 +111,8 @@ export const operations: Operation[] = [
 	listApiKeys,
 	createApiKey,
 	revokeApiKey,
+	listConnectedApps,
+	disconnectApp,
 	listAuditLog,
 	listRooms,
 	getRoom,

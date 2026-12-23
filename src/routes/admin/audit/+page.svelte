@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowDownToLine, Bell, FileText, FolderClosed, KeyRound, Link2, ListFilter, MessageSquare, ScrollText, Users, Webhook } from '@lucide/svelte';
+	import { ArrowDownToLine, Bell, FileText, FolderClosed, KeyRound, Link2, ListFilter, MessageSquare, Plug, ScrollText, Users, Webhook } from '@lucide/svelte';
 	import type { AuditEntry } from '#lib/admin/audit.ts';
 	import ChoiceSelect from '#lib/admin/ChoiceSelect.svelte';
 	import PageHeading from '#lib/admin/PageHeading.svelte';
@@ -14,7 +14,7 @@
 	let days = $derived(data.query.days ?? '');
 	const sources: Record<string, string> = { admin: 'Dashboard', rest: 'REST API', mcp: 'MCP', server: 'Server tools' };
 	const icons: Record<string, typeof ScrollText> = {
-		room: FolderClosed, link: Link2, file: FileText, member: Users, api_key: KeyRound,
+		room: FolderClosed, link: Link2, file: FileText, member: Users, api_key: KeyRound, app: Plug,
 		faq: MessageSquare, question: MessageSquare, notices: Bell, webhook: Webhook,
 	};
 	const roomNames = $derived(new Map(data.sidebarRooms.map((room) => [room.id, room.name])));
@@ -26,7 +26,8 @@
 	function source(entry: AuditEntry) {
 		const origin = entry.detail?.surface;
 		const name = typeof origin === 'string' ? sources[origin] : '';
-		return [name, entry.apiKeyId ? 'API key' : ''].filter(Boolean).join(' · ');
+		const app = typeof entry.detail?.app === 'string' && entry.operation !== 'connect_app' ? entry.detail.app : '';
+		return [name, entry.apiKeyId ? 'API key' : app].filter(Boolean).join(' · ');
 	}
 	const csvHref = $derived(`/admin/audit/csv?${new URLSearchParams({ ...data.query, before: '' }).toString()}`);
 	const olderHref = $derived(`?${new URLSearchParams({ ...data.query, before: String(data.nextBefore ?? '') })}`);
@@ -35,7 +36,7 @@
 
 <svelte:head><title>Audit log · OpenRoom</title></svelte:head>
 
-<PageHeading title="Audit log" description="Every change members, API keys and the server tools made. It cannot be edited." eyebrow="Workspace" />
+<PageHeading title="Audit log" description="Every change members, API keys, connected apps and the server tools made. It cannot be edited." eyebrow="Workspace" />
 
 <section class="min-w-0 overflow-hidden rounded-xl border bg-card" aria-label="Audit entries">
 <form class="grid min-w-0 grid-cols-2 items-end gap-3 border-b bg-muted/25 p-4 sm:flex sm:flex-wrap sm:px-5" method="GET">

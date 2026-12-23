@@ -20,6 +20,7 @@
 
 	let { data, children } = $props();
 	let menuOpen = $state(false);
+	const bare = new Set(['/admin/invite/[token]', '/admin/connect', '/admin/login']);
 	const guide = 'https://github.com/anectico/openroom/blob/main/docs/using-openroom.md';
 	const nav = [
 		{ href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
@@ -146,7 +147,7 @@
 	{/if}
 {/snippet}
 
-{#if data.member && page.route.id !== '/admin/invite/[token]'}
+{#if data.member && !bare.has(page.route.id ?? '')}
 	<div class="min-h-dvh bg-background">
 		<a href="#main-content" class="sr-only fixed top-3 left-3 focus:not-sr-only focus:rounded-lg focus:bg-primary focus:p-3 focus:text-primary-foreground">Skip to content</a>
 		<aside class="fixed inset-y-0 left-0 hidden w-[228px] flex-col border-r bg-sidebar px-4 py-6 lg:flex">

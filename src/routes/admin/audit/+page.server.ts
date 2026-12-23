@@ -5,6 +5,7 @@ import type { PageServerLoad } from './$types';
 
 const outsideRegistry = [
 	'accept_invite',
+	'connect_app',
 	'seed_owner',
 	'reset_password',
 	'change_password',
