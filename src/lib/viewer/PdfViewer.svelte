@@ -6,7 +6,7 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import DocumentPresentation from './DocumentPresentation.svelte';
 	import PdfTools from './PdfTools.svelte';
-	import { highlightPdfText } from './pdf-text.ts';
+	import { documentText, highlightPdfText } from './pdf-text.ts';
 	import { readingPlaces, rememberPage } from './reading.ts';
 	import Watermark from './Watermark.svelte';
 
@@ -300,7 +300,7 @@
 			const container = host?.querySelector<HTMLElement>(`[data-page="${n}"] .pdf-text-layer`);
 			if (container && TextLayerClass) {
 				try {
-					const content = await page.getTextContent();
+					const content = await documentText(page);
 					if (destroyed || rendered.get(n) !== wanted) return;
 					container.replaceChildren();
 					const layer = new TextLayerClass({ textContentSource: content, container, viewport: base });

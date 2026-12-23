@@ -5,6 +5,7 @@ import { visibleTree } from '#lib/server/viewer/access.ts';
 import { requireViewer } from '#lib/server/viewer/context.ts';
 import { lastReadPage } from '#lib/server/viewer/resume.ts';
 import { currentVersion, watermarkText } from '#lib/server/viewer/serve.ts';
+import { stampedCopy } from '#lib/server/viewer/stamp.ts';
 import { trackOnce } from '#lib/server/viewer/tracking.ts';
 import { browseParameters } from '#lib/viewer/navigation.ts';
 import type { PageServerLoad } from './$types';
@@ -54,6 +55,7 @@ export const load: PageServerLoad = (event) => {
 		prev: index > 0 ? { id: files[index - 1].id, name: files[index - 1].name } : null,
 		next: index < files.length - 1 ? { id: files[index + 1].id, name: files[index + 1].name } : null,
 		watermark: watermarkText(ctx, event.getClientAddress()),
+		stamped: stampedCopy(ctx, version).then((copy) => copy !== null),
 		protection: ctx.settings.screenshotProtection,
 		canDownload: node.kind === 'download' || ctx.settings.downloads === 'per_file',
 	};

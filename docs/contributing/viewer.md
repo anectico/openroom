@@ -51,9 +51,23 @@ When the link uses a watermark, every page, image and video carries a repeated o
 investor's email, IP and the UTC time the page was opened (members' previews say "Preview"), dark
 with a light outline so it shows on light and dark content. It scales with the page; the identity
 footer is never smaller than 11 px.
+
+PDFs are stamped on the server instead (`src/lib/server/viewer/stamp.ts`). The file route, single
+downloads and investor ZIPs serve a copy whose every page carries the investor's email, the session's
+IP and the UTC time the session opened, drawn upright whatever the page's rotation or crop. The page
+load streams `stamped`; when it is true the reader drops its own overlay. A worker thread
+(`stamp-worker.ts`, one at a time, 512 MB heap, 60 seconds) writes the copy to
+`stamped/<session id>/` in the data directory. The bytes depend only on the document and the text, so
+byte ranges stay valid when a copy is rebuilt. Copies are removed 24 hours after their last use, when
+the folder passes 2 GB (oldest first) and when the investor is erased; Litestream and the S3 move never
+see them. The stamp sits in marked content tagged `OpenRoom`, which `documentText()` skips, so it does
+not appear in text selection or Find. A PDF over 50 MB, encrypted, damaged or too heavy to rewrite is
+served unchanged under the overlay, and so is every PDF while the disk is nearly full. Rewriting a PDF
+invalidates any digital signature in it. Members' own exports and archives are never stamped.
+
 Screenshot protection hides the document as soon as the tab is hidden, or 1.5 seconds after the
 window loses focus, and shows a centred "Document hidden while you are away" message. It also hides
-the document when printing and blocks the context menu and dragging. Both are best effort: the original can
+the document when printing and blocks the context menu and dragging. Both are best effort: a file can
 still be saved from the browser's developer tools, and anyone can photograph the screen; the
 watermark is what identifies a leak.
 
@@ -69,7 +83,8 @@ A zip is built by the `export.zip` job from the files the session's link may see
 names numbered as in the room (file extensions are kept only when they are plain letters and
 digits), stored under `storage/exports/` and kept 24 hours. Each zip records a fingerprint of the
 files it holds; a download is refused with "the room changed" when that no longer matches what the
-link may see, and a ready zip with the same fingerprint is shared by every session of the link.
+link may see, and a ready zip with the same fingerprint is shared by every session of the link. With a
+watermark, the fingerprint includes the stamp text, so a stamped zip belongs to one session.
 At most 2 zips build at once per link (or per room for members) and 5 in total, and each IP may
 start 10 an hour. Zips and page counts run in their own job lane, so they never delay emails. Investors see
 preparation progress, then an explicit Save ZIP action; "Download all as ZIP" sits in the All

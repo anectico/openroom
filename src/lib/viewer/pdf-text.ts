@@ -1,3 +1,23 @@
+import type { PDFPageProxy } from 'pdfjs-dist';
+
+export async function documentText(page: PDFPageProxy) {
+	const content = await page.getTextContent({ includeMarkedContent: true });
+	let depth = 0;
+	let stampDepth = 0;
+	const items = content.items.filter((item) => {
+		if ('str' in item) return !stampDepth;
+		if (item.type === 'endMarkedContent') {
+			if (depth === stampDepth) stampDepth = 0;
+			depth--;
+		} else {
+			depth++;
+			if (!stampDepth && 'tag' in item && item.tag === 'OpenRoom') stampDepth = depth;
+		}
+		return false;
+	});
+	return { ...content, items };
+}
+
 export function normalizePdfText(text: string) {
 	return text.normalize('NFKC').replace(/\s+/g, ' ').toLowerCase().replace(/ς/g, 'σ');
 }

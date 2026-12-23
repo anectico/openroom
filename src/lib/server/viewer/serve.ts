@@ -1,3 +1,4 @@
+import { createReadStream, statSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { database } from '../db/index.ts';
 import { objectSize, objectStream } from '../storage.ts';
@@ -14,10 +15,10 @@ type Version = {
 export function currentVersion(fileId: string) {
 	return database()
 		.sqlite.prepare(
-			`SELECT v.object_key, v.content_type, v.original_name, v.size, f.kind, v.version
+			`SELECT v.object_key, v.content_type, v.original_name, v.size, v.pages, f.kind, v.version
 			FROM files f JOIN file_versions v ON v.file_id = f.id AND v.version = f.current_version WHERE f.id = ?`,
 		)
-		.get(fileId) as (Version & { version: number }) | undefined;
+		.get(fileId) as (Version & { version: number; pages: number | null }) | undefined;
 }
 
 export function currentVersionId(fileId: string) {
@@ -39,8 +40,17 @@ function dispositionName(name: string) {
 	return `filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(clean).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
 }
 
-export async function serveVersion(version: Version, request: Request, attachment: boolean) {
-	const size = await objectSize(version.object_key, version.size);
+export async function serveVersion(
+	version: Version,
+	request: Request,
+	attachment: boolean,
+	copy: string | null = null,
+) {
+	const size = copy ? statSync(copy).size : await objectSize(version.object_key, version.size);
+	const stream = async (range?: { start: number; end: number }) =>
+		Readable.toWeb(
+			copy ? createReadStream(copy, range) : await objectStream(version.object_key, range),
+		) as ReadableStream;
 	const headers = new Headers({
 		'content-type': attachment ? 'application/octet-stream' : version.content_type,
 		'x-content-type-options': 'nosniff',
@@ -61,18 +71,12 @@ export async function serveVersion(version: Version, request: Request, attachmen
 		}
 		headers.set('content-range', `bytes ${start}-${end}/${size}`);
 		headers.set('content-length', String(end - start + 1));
-		const body =
-			request.method === 'HEAD'
-				? null
-				: (Readable.toWeb(await objectStream(version.object_key, { start, end })) as ReadableStream);
-		return new Response(request.method === 'HEAD' ? null : body, { status: 206, headers });
+		const body = request.method === 'HEAD' ? null : await stream({ start, end });
+		return new Response(body, { status: 206, headers });
 	}
 	headers.set('content-length', String(size));
-	const body =
-		request.method === 'HEAD'
-			? null
-			: (Readable.toWeb(await objectStream(version.object_key)) as ReadableStream);
-	return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers });
+	const body = request.method === 'HEAD' ? null : await stream();
+	return new Response(body, { status: 200, headers });
 }
 
 export function serveFile(path: string, fileName: string, request: Request) {

@@ -3,6 +3,7 @@ import { fileVisible } from '#lib/server/viewer/access.ts';
 import { requireViewer } from '#lib/server/viewer/context.ts';
 import { hit } from '#lib/server/viewer/ratelimit.ts';
 import { currentVersion, serveVersion } from '#lib/server/viewer/serve.ts';
+import { stampedCopy } from '#lib/server/viewer/stamp.ts';
 import { trackDownload, trackSourceRead } from '#lib/server/viewer/tracking.ts';
 import type { RequestHandler } from './$types';
 
@@ -24,7 +25,8 @@ export const GET: RequestHandler = async (event) => {
 		if (!hit(`dl:${ctx.session.id}`, 120, 60_000))
 			error(429, 'Too many downloads in a short time. Wait a minute and try again.');
 	}
-	const response = await serveVersion(version, event.request, attachment);
+	const copy = await stampedCopy(ctx, version);
+	const response = await serveVersion(version, event.request, attachment, copy);
 	if (attachment && event.request.method !== 'HEAD' && response.ok)
 		trackDownload(ctx, event.params.fileId, false, event.request.headers.get('range'));
 	else if (event.request.method !== 'HEAD' && response.ok) trackSourceRead(ctx, event.params.fileId);
